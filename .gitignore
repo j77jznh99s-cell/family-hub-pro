@@ -13,5 +13,8 @@ scripts/.state/
 logs/*.jsonl
 logs/*.log
 
+# Written by the model each cycle, sent to Telegram by scripts/run-cycle.sh.
+memory/cycle-summary.txt
+
 # Emergency kill switch: must never be silently committed on or off.
 /HALT_TRADING

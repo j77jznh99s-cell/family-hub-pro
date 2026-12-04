@@ -6,8 +6,12 @@ import { createBybitClient } from "./bybit.js";
 import { ALLOWED_SYMBOLS, checkCancel, checkClose, checkLeverage, checkOrder } from "./checks.js";
 import { runGated } from "./gate.js";
 import { createTradeLock } from "./lock.js";
-import { LOCK_FILE } from "./paths.js";
+import { AUDIT_LOG, HALT_FILE, LOCK_FILE, PATH_WARNINGS } from "./paths.js";
 import type { OrderRequest } from "./types.js";
+
+// stdout is the MCP channel; operator messages go to stderr.
+for (const w of PATH_WARNINGS) console.error(`[risk-gate] WARNING: ${w}`);
+console.error(`[risk-gate] halt file ${HALT_FILE}, audit log ${AUDIT_LOG}, lock ${LOCK_FILE}`);
 
 const bybit = createBybitClient();
 

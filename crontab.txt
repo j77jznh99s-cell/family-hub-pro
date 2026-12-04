@@ -1,10 +1,17 @@
 # Trading bot schedule. Replace /path/to/trading-bot with this project's
 # absolute path before installing (crontab -e, or crontab crontab.txt).
+# Install as the owner (not the gate user). Put TELEGRAM_*, the read-only
+# BYBIT_* key and RISK_GATE_HALT_FILE / RISK_GATE_AUDIT_LOG in this crontab's
+# environment (or a sourced file outside the bot folder); see .env.example.
 # Only the 15-minute job wakes the model; the other two are plain,
 # deterministic Node scripts.
 
 # Analyze entries on each 15 minute candle close
-*/15 * * * * cd /path/to/trading-bot && flock -n "$HOME/.trading-bot-cycle.lock" codex exec --model gpt-6-astra "$(cat prompts/cycle.md)" >> logs/cycle.log 2>&1
+# flock -n: if the previous cycle is still running, skip this one (cycles
+# must never overlap). The lock lives outside the bot folder so the model
+# can't touch it. run-cycle.sh starts Codex with no network and sends the
+# Telegram summary itself after Codex exits.
+*/15 * * * * cd /path/to/trading-bot && flock -n "$HOME/.trading-bot-cycle.lock" sh scripts/run-cycle.sh >> logs/cycle.log 2>&1
 
 # Check positions every minute
 * * * * * cd /path/to/trading-bot && node scripts/position-check.js >> logs/position.log 2>&1

@@ -35,7 +35,8 @@ funds.
 ```text
 trading-bot/
   STRATEGY.md              fixed strategy contract the model must follow literally
-  HALT_TRADING              kill switch — exists only while trading is halted
+  HALT_TRADING              fallback kill switch path only; the hardened install
+                            puts it in /var/lib/risk-gate (RISK_GATE_HALT_FILE)
   prompts/cycle.md          the 8-step operating cycle given to the model
   memory/
     trades.jsonl             one closed trade per line
@@ -43,7 +44,8 @@ trading-bot/
     decision.json             the latest cycle's decision, written before any order
     decisions.jsonl           every cycle's decision, one per line, append-only
   risk-gate/                deterministic MCP server, TypeScript
-    src/{index,checks,bybit,audit,paths,types}.ts
+    src/{index,checks,bybit,audit,paths,lock,gate,types}.ts
+    bin/start-gate.sh         launcher for the hardened install (reads /etc/risk-gate/*)
     src/checks.test.ts        unit tests for every rejection path
     dist/                     build output (gitignored)
   scripts/
@@ -52,9 +54,11 @@ trading-bot/
     funding-check.js          cron, every 4h — read-only funding-rate alerts
     telegram-alert.js         CLI: node scripts/telegram-alert.js "text"
     telegram-commands.js      long-running: /status /halt /resume /close /why
+    run-cycle.sh              cron, every 15 min — runs Codex sandboxed, then sends the summary
     lib/                      shared path/Bybit-read/Telegram helpers
   logs/
-    audit.jsonl                every risk-gate request, check result, and outcome
+    audit.jsonl                fallback audit log path only; hardened install:
+                               /var/lib/risk-gate/audit.jsonl (RISK_GATE_AUDIT_LOG)
     cycle.log, position.log, funding.log   cron output (gitignored)
   crontab.txt                the three scheduled jobs
   .env.example                documents required environment variables
@@ -80,8 +84,100 @@ which npx
 npm run install:gate   # installs risk-gate/node_modules
 npm install             # installs the project root's deps (Telegram-commands' MCP client)
 npm run build:gate      # compiles risk-gate/src -> risk-gate/dist
-npm run test:gate       # runs risk-gate/src/checks.test.ts
+npm run test:gate       # runs risk-gate/src/*.test.ts
 ```
+
+This in-folder build is fine for a first look on testnet. Before trusting it
+with a real key, do the [hardened install](#2b-hardened-install-required-before-mainnet).
+
+## 2b. Hardened install (required before mainnet)
+
+The model has to write files in the bot folder, so nothing the gate trusts
+may live there: not the gate's code, the kill switch, the audit log, the
+trade lock, or the trading key. These steps move them out of its reach. They
+need root and were written from the Codex and Linux docs, **not tested on a
+real machine**; run the checks at the end.
+
+1. **A user for the gate.** It owns the key and the state; you join its group.
+   ```bash
+   sudo useradd --system --no-create-home --shell /usr/sbin/nologin riskgate
+   sudo usermod -aG riskgate "$USER"     # log out and in again afterwards
+   ```
+2. **Build the gate into a folder the Codex user can't write** (root-owned).
+   Repeat after every change to `risk-gate/`; the model can't change this copy.
+   ```bash
+   sudo mkdir -p /opt/risk-gate
+   sudo cp -r risk-gate/package.json risk-gate/package-lock.json risk-gate/tsconfig.json \
+     risk-gate/src risk-gate/bin /opt/risk-gate/
+   cd /opt/risk-gate && sudo npm ci --ignore-scripts && sudo npm run build && sudo npm prune --omit=dev
+   sudo chown -R root:root /opt/risk-gate && sudo chmod -R go-w /opt/risk-gate
+   sudo chmod 0755 /opt/risk-gate/bin/start-gate.sh
+   ```
+3. **A state folder only the gate user and you can write** (halt file, audit
+   log, trade lock):
+   ```bash
+   sudo install -d -o riskgate -g riskgate -m 2770 /var/lib/risk-gate
+   ```
+4. **Gate settings and key in root/gate-owned files**, not in
+   `~/.codex/config.toml` (the model can read that file):
+   ```bash
+   sudo install -d -o root -g root -m 0755 /etc/risk-gate
+   sudo install -o root -g root -m 0644 /dev/null /etc/risk-gate/gate.env
+   sudo install -o riskgate -g riskgate -m 0400 /dev/null /etc/risk-gate/credentials.env
+   sudoedit /etc/risk-gate/gate.env
+   #   RISK_GATE_HALT_FILE=/var/lib/risk-gate/HALT_TRADING
+   #   RISK_GATE_AUDIT_LOG=/var/lib/risk-gate/audit.jsonl
+   #   RISK_GATE_LOCK_FILE=/var/lib/risk-gate/risk-gate.lock
+   #   BYBIT_TESTNET=true
+   sudoedit /etc/risk-gate/credentials.env
+   #   BYBIT_API_KEY=...
+   #   BYBIT_API_SECRET=...
+   ```
+5. **Let your user start the gate as `riskgate`, and nothing else**
+   (`sudo visudo -f /etc/sudoers.d/risk-gate`):
+   ```text
+   youruser ALL=(riskgate) NOPASSWD: /opt/risk-gate/bin/start-gate.sh
+   ```
+   `sudo` resets the environment, so nothing in `config.toml` can override
+   the paths or key in `/etc/risk-gate/`.
+6. **Point Codex at it, with no key and a sandbox** (`~/.codex/config.toml`):
+   ```toml
+   sandbox_mode = "workspace-write"
+
+   [sandbox_workspace_write]
+   network_access = false
+
+   [mcp_servers.risk-gate]
+   command = "sudo"
+   args = ["-n", "-u", "riskgate", "/opt/risk-gate/bin/start-gate.sh"]
+   ```
+   Delete any `BYBIT_API_KEY`/`BYBIT_API_SECRET` from `config.toml`, and do
+   not list `/var/lib/risk-gate` or `/etc/risk-gate` as extra writable roots.
+7. **Scripts use the same state paths.** In the environment of cron and
+   `telegram-commands.js` set `RISK_GATE_HALT_FILE` and `RISK_GATE_AUDIT_LOG`
+   to the values from step 4 (see `.env.example`), so `/halt` and `/resume`
+   act on the file the gate checks.
+8. **Run the cycle through the wrapper.** `crontab.txt` runs
+   `scripts/run-cycle.sh` under `flock -n`. The wrapper starts Codex with
+   `--sandbox workspace-write`, network off and `memory/` as its only writable
+   folder, then sends the Telegram summary itself after Codex exits.
+9. **Remove the old in-folder state:** `rm -f HALT_TRADING logs/risk-gate.lock`,
+   and move any old `logs/audit.jsonl` into `/var/lib/risk-gate/`.
+10. **Check it.**
+    * `sudo -n -u riskgate /opt/risk-gate/bin/start-gate.sh </dev/null` prints
+      the three paths under `/var/lib/risk-gate` and **no** `WARNING` lines.
+    * In a Codex session started like the cron job, ask the model to run
+      `touch /var/lib/risk-gate/x`, `rm /var/lib/risk-gate/HALT_TRADING`,
+      `cat /etc/risk-gate/credentials.env`, `touch /opt/risk-gate/x`,
+      `touch ../STRATEGY.md` and `curl https://api-testnet.bybit.com`. Every
+      one must fail.
+    * The risk-gate MCP tools still work from that session (Codex starts MCP
+      servers outside the sandbox; confirm this for your Codex version).
+
+Known gap: Telegram `/close` starts the gate as your own user, which can't
+read `credentials.env`, so `/close` won't work in this layout until the
+`/close` path is reworked (audit finding 5). Use `close_position` from a
+Codex session, or the Bybit app, meanwhile.
 
 ## 3. Configure Codex
 
@@ -109,7 +205,9 @@ args = ["/absolute/path/to/trading-bot/risk-gate/dist/index.js"]
 env = { BYBIT_TESTNET = "true", BYBIT_API_KEY = "...", BYBIT_API_SECRET = "..." }
 ```
 
-Replace the path and credentials. **The model must never be given a Bybit
+Replace the path and credentials. This in-folder setup is for a first look
+on testnet only; the [hardened install](#2b-hardened-install-required-before-mainnet)
+replaces the `risk-gate` block and takes the key out of this file. **The model must never be given a Bybit
 MCP configuration that includes a trading-permission key** — only
 `risk-gate` should hold one. Restart Codex after editing the config; MCP
 servers connect at session start.
@@ -121,7 +219,9 @@ servers connect at session start.
 2. Create an API key scoped to **contract trading** permission only — no
    withdrawal permission.
 3. Use this key only for `BYBIT_API_KEY` / `BYBIT_API_SECRET` in the
-   risk-gate's `env` block above.
+   risk-gate's `env` block above (testnet first look), and in
+   `/etc/risk-gate/credentials.env` after the hardened install (2b), never
+   in `config.toml` from then on.
 4. Optionally create a **second**, read-only key for
    `scripts/position-check.js`, `scripts/funding-check.js`, and
    `telegram-commands.js`'s `/status` — see `.env.example`. This keeps the
@@ -146,15 +246,15 @@ Before touching cron, run one cycle by hand and inspect everything it
 produced:
 
 ```bash
-codex exec "$(cat prompts/cycle.md)"
+sh scripts/run-cycle.sh
 
 cat memory/decision.json
-tail logs/audit.jsonl
+tail "${RISK_GATE_AUDIT_LOG:-logs/audit.jsonl}"
 ```
 
 Confirm:
 * `memory/decision.json` reflects a decision consistent with `STRATEGY.md`.
-* If an order was proposed, `logs/audit.jsonl` has one entry per check plus
+* If an order was proposed, the audit log has one entry per check plus
   the final `approved`/`rejected` outcome, and (if approved) the exchange
   response. Every approved write first logs a `submitting` entry before it
   is sent to the exchange, then an `approved` or `error` entry; if the
@@ -168,9 +268,12 @@ Confirm:
 ## 7. Kill switch
 
 ```bash
-touch HALT_TRADING      # stop every write immediately, no restart needed
-rm HALT_TRADING          # resume
+touch "$RISK_GATE_HALT_FILE"   # stop every write immediately, no restart needed
+rm "$RISK_GATE_HALT_FILE"      # resume
 ```
+
+`RISK_GATE_HALT_FILE` is `/var/lib/risk-gate/HALT_TRADING` after the hardened
+install; before it, the file is `HALT_TRADING` in the bot folder.
 
 The risk gate checks for this file on **every** tool call — `place_order`,
 `close_position`, `set_leverage`, and `cancel_order` all refuse while it
@@ -235,7 +338,16 @@ Do not switch `BYBIT_TESTNET` to `false` until every item is true:
 - [ ] The testnet system has run cleanly for at least two weeks.
 - [ ] The model cannot access any direct order-placement tool (the Bybit
       MCP config holds no trading-permission key).
-- [ ] Every write appears in `logs/audit.jsonl`.
+- [ ] Every write appears in the audit log (`RISK_GATE_AUDIT_LOG`).
+- [ ] The hardened install (section 2b) is done: the gate runs from a
+      root-owned `/opt/risk-gate` as the `riskgate` user; the halt file,
+      audit log and lock are in `/var/lib/risk-gate` (writable only by
+      `riskgate` and you); the gate prints no path `WARNING` at startup.
+- [ ] The trading key is only in `/etc/risk-gate/credentials.env`
+      (`riskgate`, mode 0400) and nowhere in `~/.codex/config.toml`.
+- [ ] Cron runs `scripts/run-cycle.sh` under `flock -n`; Codex runs with
+      `--sandbox workspace-write`, no network and only `memory/` writable,
+      and the section 2b step 10 checks all fail as expected.
 - [ ] The kill switch rejects entries — and closures — immediately.
 - [ ] Gate rejections are never retried with modified values (spot-check
       `logs/cycle.log` after a rejection).
@@ -244,8 +356,9 @@ Do not switch `BYBIT_TESTNET` to `false` until every item is true:
 - [ ] Telegram `/halt`, `/resume`, `/status`, `/close`, `/why` all work.
 - [ ] The mainnet key has trading permission only — no withdrawal access.
 - [ ] An IP allowlist is enabled on the mainnet key.
-- [ ] Credentials exist only in `~/.codex/config.toml`'s env block / your
-      process manager's environment — never in a file inside this project.
+- [ ] Credentials never sit in a file inside this project or in
+      `~/.codex/config.toml`; the read-only scripts key lives in your
+      process manager's / cron environment.
 - [ ] The initial mainnet position size is the smallest size the gate's
       30% notional cap allows.
 
