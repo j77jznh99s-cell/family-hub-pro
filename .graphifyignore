@@ -1,0 +1,3 @@
+# Third-party libraries: keep out of the knowledge graph
+agents-library/
+.claude/skills/
