@@ -1,6 +1,16 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Installed finance research stack (Qlib, TradingAgents, OpenBB)
+**Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** none
+
+- Cloned and checked all three (MIT / Apache-2.0). Install-tested: OpenBB 5.0 (pip), Qlib 0.9.7 (needs Py 3.12), TradingAgents 1.0.1 (npm; it's a Node app now).
+- New skill `finance-research-stack`: setup, OpenBB MCP command, 16 research playbooks. Research only.
+- **Not verified:** any live data. Cboe, Deribit and Yahoo were blocked by the cloud network; TradingAgents not run (needs a model key).
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: Bybit audit #5 and #9 fixed
 **Device:** phone · **Branch:** `claude/bybit-trading-bot-risk-gate-r7apfr` · **Agents used:** app-engineer
 

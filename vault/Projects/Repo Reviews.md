@@ -98,3 +98,15 @@ The reel names GitHub **users**, not repos. Their top repos, checked on GitHub:
 - To enable another one, copy its `.md` from `agents-library/agency-agents/<department>/` into `.claude/agents/`
   and set `name:` to kebab-case. Their `install.sh` was not run (it deletes folders; manual copy is safer).
 - Overlap: the house agents (`game-designer`, `roblox-engineer`, `qa-tester`) still own their projects. The new ones are specialists to call for second opinions.
+
+## 2026-12-04: Finance repos reel (nishantaqc): Qlib, TradingAgents, OpenBB
+
+| Repo | What it is | License | Result |
+| --- | --- | --- | --- |
+| `microsoft/qlib` | Quant research and backtesting platform (Python) | MIT | Installs on Python 3.12 only (0.9.7). Needs its own data download |
+| `TauricResearch/TradingAgents` | Now a **Node** terminal app (v1.0.1): research agent with Equity, Macro, Quant and Risk specialists, cited figures. **Doesn't trade** | Apache-2.0 | `npm i -g @tauric/tradingagents` works. Needs a model key (Anthropic/OpenAI) or a Tauric key |
+| `OpenBB-finance/OpenBB` | Data platform, about 25 sources, includes an **MCP server** | Apache-2.0 | `pip install openbb` 5.0 works. Data sites are blocked in the cloud, so run it on the PC |
+
+Saved as the project skill `finance-research-stack`. It holds the setup notes plus 16 TradingAgents research playbooks
+(technical analysis, risk assessment, thesis review...) that work now with any data. Rule: research only, never wired
+to the Bybit gate or a trading key.
