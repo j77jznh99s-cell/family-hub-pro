@@ -59,3 +59,19 @@ on `main`, so every new session in this repo can use them. Each folder keeps its
 | 10 | `JDhruv14/line-art-animation` | MIT | **Installed** `line-art-animation` (lib, examples, scripts) | Ink-line SVG animations; TypeScript build checked OK |
 
 Not verified: hyperframes rendering a full video, SEO skills against a live site, IG skills' output quality.
+
+## 2026-12-04: "4 repos" reel (cindie.zhu), web visual effects
+
+These are web libraries, not Claude skills. All four were tried together in one page:
+**[Four Web Effects](https://claude.ai/artifact/GgG49tcQB584tMax9k2GiK)** (private artifact).
+The working code is saved as the project skill `web-effects-kit` (`.claude/skills/web-effects-kit/`).
+
+| Repo | What it is | License | Notes |
+| --- | --- | --- | --- |
+| `pmndrs/react-three-fiber` | Three.js as React components | MIT | Very active. Pin three 0.169 + fiber 8 + drei 9 |
+| `dashersw/liquid-glass-js` | Apple-style glass buttons (WebGL) | MIT | Not on npm, and last commit was 2025-06. Needed a one-line patch to work alongside other WebGL on the page |
+| `ruucm/shadergradient` | Moving 3D gradient backgrounds | MIT | Also has Figma and Framer plugins. Breaks on three 0.187 |
+| `paper-design/liquid-logo` | Liquid-metal logo app | **PolyForm Shield** | Don't copy it. Used `@paper-design/shaders-react` LiquidMetal (Apache-2.0) instead. No-code: liquid.paper.design |
+
+Use for: client landing pages, dashboard backgrounds, reel graphics (render to video with hyperframes/Remotion).
+Not verified: on a real iPhone (tested in headless Chromium at 390x844 only).
