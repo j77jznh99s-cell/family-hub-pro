@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+:root{--ground:#120d2b;--ground2:#24135a;--ink:#ffffff;--muted:#bfb6e8;--flame:#ff7a2f;--gold:#ffd23f;--mint:#3ddc97;--card:#1e1747;--font-display:'Inter',sans-serif;--font-code:'JetBrains Mono',monospace;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--font-display);color:var(--ink);background:radial-gradient(circle at 50% 30%,var(--ground2) 0%,var(--ground) 65%)}
+.bg{position:absolute;inset:0}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+#orb1{width:620px;height:620px;left:-160px;top:120px;background:#6a3df0}
+#orb2{width:560px;height:560px;right:-180px;bottom:220px;background:#ff5d2f;opacity:.35}
+.scene{position:absolute;inset:0}
+.col{position:absolute;left:110px;width:740px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.h1{font-weight:900;font-size:92px;line-height:1.02;letter-spacing:-.03em}
+.h2{font-weight:900;font-size:72px;line-height:1.05;letter-spacing:-.02em}
+.sub{font-weight:700;font-size:40px;color:var(--muted);line-height:1.2}
+.accent{color:var(--flame)}
+.gold{color:var(--gold)}
+/* hook */
+#flame{font-size:170px;line-height:1}
+#hookDay{font-weight:900;font-size:64px;margin-top:10px}
+/* calendar */
+#cal{display:grid;grid-template-columns:repeat(5,118px);gap:18px;margin-top:40px}
+.tile{position:relative;width:118px;height:118px;border-radius:26px;background:#2a2160;border:3px solid #3b2f80;display:flex;align-items:center;justify-content:center}
+.tile .dn{font-weight:700;font-size:40px;color:#c9c2f0}
+.tile .tick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:900;color:#120d2b;border-radius:23px;background:var(--mint);opacity:0}
+.tile.bonus .tick{background:var(--gold)}
+.bonusTag{position:absolute;top:-26px;left:50%;margin-left:-58px;width:116px;font-size:22px;font-weight:900;background:var(--flame);color:#fff;border-radius:12px;padding:4px 0;opacity:0}
+#streakRow{margin-top:44px;display:flex;align-items:center;gap:18px;font-weight:900;font-size:60px}
+/* tasks */
+.task{width:680px;background:var(--card);border-radius:30px;padding:28px 34px;margin-top:26px;text-align:left;border:3px solid #33296f}
+.trow{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:38px}
+.trow .rw{color:var(--gold);font-size:32px}
+.bar{margin-top:18px;height:30px;border-radius:15px;background:#2f2668;overflow:hidden}
+.fill{height:100%;width:100%;border-radius:15px;background:linear-gradient(90deg,var(--mint),#7cf0c0);transform-origin:left center;transform:scaleX(0)}
+.cnt{font-size:30px;color:var(--muted);margin-top:10px;font-weight:700}
+#allDone{margin-top:34px;font-weight:900;font-size:54px;color:var(--gold)}
+/* code */
+#codeCard{width:740px;margin-top:44px;background:#0b0820;border-radius:28px;border:3px solid #3b2f80;text-align:left;overflow:hidden}
+#codeBar{display:flex;gap:12px;padding:20px 24px;background:#171236}
+#codeBar i{width:20px;height:20px;border-radius:50%;background:#4a3f8f;display:block}
+#code{font-family:var(--font-code);font-size:28px;line-height:1.45;padding:34px 22px 40px;color:#e8e4ff;white-space:pre}
+.k{color:#7cc4ff}.f{color:#ffd23f}.s{color:#7cf0a0}.n{color:#ff9a6b}
+#caret{display:inline-block;margin-left:4px;width:14px;height:34px;background:var(--flame);vertical-align:middle}
+/* end */
+#price{font-weight:900;font-size:150px;color:var(--gold);letter-spacing:-.03em;line-height:1}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:40px;width:680px}
+.chip{font-weight:700;font-size:30px;padding:12px 24px;border-radius:40px;background:#2a2160;border:2px solid #4a3f8f}
+#cta{margin-top:50px;font-weight:900;font-size:50px;background:#c9420c;padding:22px 48px;border-radius:60px}
+.particle{position:absolute;left:540px;top:900px;width:22px;height:14px;border-radius:3px;background:var(--c);opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="17.2" data-width="1080" data-height="1920">
+  <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="17.2" data-track-index="2" data-volume="1"></audio>
+  <div class="bg clip" id="bg" data-start="0" data-duration="17.2" data-track-index="0"><div class="orb" id="orb1"></div><div class="orb" id="orb2"></div></div>
+
+  <div class="scene clip" id="s1" data-start="0" data-duration="3" data-track-index="1">
+    <div class="col" style="top:330px">
+      <div id="flame">🔥</div>
+      <div class="h1" id="hook1" style="margin-top:30px">Make players<br/>come back<br/><span class="accent">every day.</span></div>
+      <div class="sub" id="hook2" style="margin-top:36px;font-size:38px">Daily tasks + login streaks<br/>for your Roblox game</div>
+    </div>
+  </div>
+
+  <div class="scene clip" id="s2" data-start="3" data-duration="4" data-track-index="1">
+    <div class="col" style="top:340px">
+      <div class="h2" id="calT">Streaks that <span class="accent">grow</span></div>
+      <div class="sub" id="calS" style="margin-top:14px;font-size:36px">Every 5th day pays a <span class="gold">bonus</span></div>
+      <div id="cal">
+<div class="tile" id="t1"><span class="dn">1</span><span class="tick">✓</span></div>
+<div class="tile" id="t2"><span class="dn">2</span><span class="tick">✓</span></div>
+<div class="tile" id="t3"><span class="dn">3</span><span class="tick">✓</span></div>
+<div class="tile" id="t4"><span class="dn">4</span><span class="tick">✓</span></div>
+<div class="tile bonus" id="t5"><span class="dn">5</span><span class="tick">★</span></div>
+<div class="tile" id="t6"><span class="dn">6</span><span class="tick">✓</span></div>
+<div class="tile" id="t7"><span class="dn">7</span><span class="tick">✓</span></div>
+<div class="tile" id="t8"><span class="dn">8</span><span class="tick">✓</span></div>
+<div class="tile" id="t9"><span class="dn">9</span><span class="tick">✓</span></div>
+<div class="tile bonus" id="t10"><span class="dn">10</span><span class="tick">★</span></div>
+<div class="tile" id="t11"><span class="dn">11</span><span class="tick">✓</span></div>
+<div class="tile" id="t12"><span class="dn">12</span><span class="tick">✓</span></div>
+<div class="tile" id="t13"><span class="dn">13</span><span class="tick">✓</span></div>
+<div class="tile" id="t14"><span class="dn">14</span><span class="tick">✓</span></div>
+<div class="tile bonus" id="t15"><span class="dn">15</span><span class="tick">★</span></div>
+      </div>
+      <div id="streakRow"><span>🔥</span><span>Streak:</span><span class="accent" id="streakN">0</span></div>
+    </div>
+  </div>
+
+  <div class="scene clip" id="s3" data-start="7" data-duration="3.6" data-track-index="1">
+    <div class="col" style="top:340px">
+      <div class="h2" id="taskT">3 tasks a day</div>
+      <div class="task" id="task1"><div class="trow"><span>Collect 10 coins</span><span class="rw">+50</span></div><div class="bar"><div class="fill" id="f1"></div></div></div>
+      <div class="task" id="task2"><div class="trow"><span>Win 2 rounds</span><span class="rw">+80</span></div><div class="bar"><div class="fill" id="f2"></div></div></div>
+      <div class="task" id="task3"><div class="trow"><span>Visit the shop</span><span class="rw">+30</span></div><div class="bar"><div class="fill" id="f3"></div></div></div>
+      <div id="allDone">All 3 done = bonus!</div>
+    </div>
+    <span class="particle" style="--c:#ff6b3d"></span><span class="particle" style="--c:#ffd23f"></span><span class="particle" style="--c:#3ddc97"></span><span class="particle" style="--c:#4cc9f0"></span><span class="particle" style="--c:#b388ff"></span><span class="particle" style="--c:#ff6b3d"></span><span class="particle" style="--c:#ffd23f"></span><span class="particle" style="--c:#3ddc97"></span><span class="particle" style="--c:#4cc9f0"></span><span class="particle" style="--c:#b388ff"></span><span class="particle" style="--c:#ff6b3d"></span><span class="particle" style="--c:#ffd23f"></span><span class="particle" style="--c:#3ddc97"></span><span class="particle" style="--c:#4cc9f0"></span><span class="particle" style="--c:#b388ff"></span><span class="particle" style="--c:#ff6b3d"></span><span class="particle" style="--c:#ffd23f"></span><span class="particle" style="--c:#3ddc97"></span><span class="particle" style="--c:#4cc9f0"></span><span class="particle" style="--c:#b388ff"></span><span class="particle" style="--c:#ff6b3d"></span><span class="particle" style="--c:#ffd23f"></span><span class="particle" style="--c:#3ddc97"></span><span class="particle" style="--c:#4cc9f0"></span><span class="particle" style="--c:#b388ff"></span>
+  </div>
+
+  <div class="scene clip" id="s4" data-start="10.6" data-duration="3.6" data-track-index="1">
+    <div class="col" style="top:330px">
+      <div class="h2" id="codeT">One line to<br/><span class="accent">track progress</span></div>
+      <div id="codeCard"><div id="codeBar"><i></i><i></i><i></i></div>
+        <div id="code"><span class="ch">DailyStreaks</span><span class="ch">.</span><span class="ch f">track</span><span class="ch">(</span><span class="ch k">player</span><span class="ch">, </span><span class="ch s">"collect"</span><span class="ch">, </span><span class="ch n">1</span><span class="ch">)</span><span id="caret"></span></div>
+      </div>
+      <div class="sub" id="codeS" style="margin-top:40px;font-size:36px">Saves data · Server-checked<br/>Phone, PC &amp; console</div>
+    </div>
+  </div>
+
+  <div class="scene clip" id="s5" data-start="14.2" data-duration="3" data-track-index="1">
+    <div class="col" style="top:330px">
+      <div class="h2" id="endT">Daily Streaks Kit</div>
+      <div id="price" style="margin-top:30px">$9.99</div>
+      <div class="chips" id="chips"><span class="chip">Luau source</span><span class="chip">3 daily tasks</span><span class="chip">Login streaks</span><span class="chip">Rewards</span></div>
+      <div id="cta">Link in bio</div>
+    </div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+// background drift
+tl.fromTo("#orb1",{x:0,y:0},{x:180,y:260,duration:17.2,ease:"sine.inOut"},0);
+tl.fromTo("#orb2",{x:0,y:0},{x:-160,y:-220,duration:17.2,ease:"sine.inOut"},0);
+// S1 hook (frame 0 already shows the line)
+tl.fromTo("#flame",{scale:0.7,rotation:-8},{scale:1.08,rotation:6,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:1},0);
+tl.fromTo("#hook1",{y:20},{y:0,duration:0.6,ease:"power3.out"},0);
+tl.fromTo("#hook2",{opacity:0,y:30},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.3);
+tl.to("#s1 .col",{opacity:0,y:-40,duration:0.25,ease:"power2.in"},2.72);
+// S2 calendar
+tl.fromTo("#calT",{opacity:0,y:40},{opacity:1,y:0,duration:0.4,ease:"power3.out"},3.0);
+tl.fromTo("#calS",{opacity:0},{opacity:1,duration:0.4},3.2);
+tl.fromTo(".tile",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.3,stagger:0.02,ease:"back.out(2)"},3.1);
+const ticks = gsap.utils.toArray(".tile .tick");
+const dns = gsap.utils.toArray(".tile .dn");
+const counter = {v:0};
+ticks.forEach((t,i)=>{
+  const at = 3.55 + i*0.17;
+  tl.fromTo(t,{opacity:0,scale:0.4},{opacity:1,scale:1,duration:0.18,ease:"back.out(3)"},at);
+  tl.fromTo(dns[i],{opacity:1},{opacity:0,duration:0.08},at);
+});
+tl.fromTo(counter,{v:0},{v:15,duration:15*0.17,ease:"none",onUpdate:()=>{document.getElementById("streakN").textContent=Math.min(15,Math.floor(counter.v)+1)}},3.55);
+[5,10,15].forEach(d=>{const at=3.55+(d-1)*0.17;tl.fromTo("#t"+d,{scale:1},{scale:1.18,immediateRender:false,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"},at);});
+tl.to("#s2 .col",{opacity:0,y:-40,duration:0.25,ease:"power2.in"},6.72);
+// S3 tasks
+tl.fromTo("#taskT",{opacity:0,y:40},{opacity:1,y:0,duration:0.4,ease:"power3.out"},7.0);
+tl.fromTo(".task",{opacity:0,x:-60},{opacity:1,x:0,duration:0.4,stagger:0.12,ease:"power3.out"},7.15);
+tl.fromTo("#f1",{scaleX:0},{scaleX:1,duration:0.8,ease:"power2.inOut"},7.6);
+tl.fromTo("#f2",{scaleX:0},{scaleX:1,duration:0.8,ease:"power2.inOut"},8.0);
+tl.fromTo("#f3",{scaleX:0},{scaleX:1,duration:0.8,ease:"power2.inOut"},8.4);
+tl.fromTo("#allDone",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.35,ease:"back.out(2.5)"},9.2);
+const parts = gsap.utils.toArray("#s3 .particle");
+tl.fromTo(parts,{opacity:0,x:0,y:0,rotation:0},{opacity:1,x:(i)=>Math.cos(i*0.83)*380,y:(i)=>-260-Math.sin(i*0.61)*220,rotation:(i)=>180+i*37,duration:0.7,stagger:0.01,ease:"power2.out"},9.25);
+tl.to(parts,{y:"+=420",opacity:0,duration:0.7,ease:"power1.in"},9.95);
+tl.to("#s3 .col",{opacity:0,y:-40,duration:0.25,ease:"power2.in"},10.32);
+// S4 code
+tl.fromTo("#codeT",{opacity:0,y:40},{opacity:1,y:0,duration:0.4,ease:"power3.out"},10.6);
+tl.fromTo("#codeCard",{opacity:0,y:50},{opacity:1,y:0,duration:0.4,ease:"power3.out"},10.75);
+tl.fromTo("#code .ch",{opacity:0},{opacity:1,duration:0.01,stagger:0.07,ease:"none"},11.0);
+tl.fromTo("#caret",{opacity:1},{opacity:0,duration:0.25,yoyo:true,repeat:9,ease:"steps(1)"},11.0);
+tl.fromTo("#codeS",{opacity:0,y:20},{opacity:1,y:0,duration:0.4},11.75);
+tl.to("#s4 .col",{opacity:0,y:-40,duration:0.25,ease:"power2.in"},13.92);
+// S5 end card
+tl.fromTo("#endT",{opacity:0,y:40},{opacity:1,y:0,duration:0.4,ease:"power3.out"},14.2);
+tl.fromTo("#price",{opacity:0,scale:0.5},{opacity:1,scale:1,duration:0.45,ease:"back.out(2.2)"},14.4);
+tl.fromTo("#chips .chip",{opacity:0,y:20},{opacity:1,y:0,duration:0.3,stagger:0.08},14.7);
+tl.fromTo("#cta",{opacity:0,scale:0.8},{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"},15.1);
+tl.fromTo("#cta",{scale:1},{scale:1.06,immediateRender:false,duration:0.5,yoyo:true,repeat:1,ease:"sine.inOut"},15.7);
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
