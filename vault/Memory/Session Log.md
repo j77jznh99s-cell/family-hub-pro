@@ -1,6 +1,25 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Bybit gate hardened (audit fixes 1, 3, 4)
+**Device:** phone · **Branch:** `claude/bybit-trading-bot-risk-gate-r7apfr` (+ vault on `main`) · **Agents used:** app-engineer
+
+**Owner asked**
+- "Yes fix 1, 3 and 4."
+
+**What was done**
+- `cab48e2` #4 order checks, `70ec213` #3 trade lock + `flock -n` cron, `75d85b6` #1 trusted paths via env, hardened-install README, `start-gate.sh`, `run-cycle.sh`.
+- Orchestrator re-ran tests: gate 139/139 (was 99). Checked no existing check was removed; locks wired on place_order and set_leverage.
+
+**Not verified**
+- Codex sandbox/network flags, sudo setup, and whether Codex starts MCP servers outside its sandbox. No exchange calls made.
+
+**Decisions** (also in [[Decisions]])
+- Gate tightened as above.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: Installed all remaining skills and put them to work
 **Device:** phone · **Branches:** `claude/beautiful-davinci-jlsn5m` + `main`; `claude/elegant-carson-k0ja0u` (asset store) · **Agents used:** 3 general-purpose (marketing, video, security), web-fetch
 
