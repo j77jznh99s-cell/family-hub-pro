@@ -96,3 +96,8 @@ Claude declined to install software cracks, license bypasses, DLC unlockers, loc
 Owner approved fixing audit findings 1, 3 and 4. Gate now: 3-symbol allow-list, stop/TP side checks, max stop 10% of mark,
 1% risk rule (+5% tolerance), one order at a time (in-process + cross-process lock, fail closed), trusted paths from a
 root-owned `/etc/risk-gate/gate.env`. Branch `claude/bybit-trading-bot-risk-gate-r7apfr`, commits cab48e2, 70ec213, 75d85b6.
+
+## 2026-12-04: Bybit audit #5 and #9 fixed
+Owner approved. Kill switch fails closed (any error reading the halt file = halted). Scripts use a separate read-only key;
+only the gate holds the trading key. Telegram `/close` starts the gate the hardened way with a minimal env, and on mainnet
+refuses without the hardened setup. Commits 8a85c65, 1ba9502.
