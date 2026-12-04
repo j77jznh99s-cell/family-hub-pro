@@ -8,6 +8,33 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-04
+
+**Done overnight/today**
+- Big day of owner-driven work from the phone (not the automated worker): installed 58 project skills total (SEO, Instagram/marketing, video/HyperFrames, security-audit, finance-research-stack, line-art-animation, agent-browser, web-effects-kit) and enabled 14 `agency-agents` specialists.
+- Put the new skills to work on **Game Asset Store**: a landing-page artifact for Daily Streaks Kit, a full [[Game Asset Store - Launch Kit]] (reels/captions/carousel), and a 17 s promo video — all still waiting on the kit's Studio test before anything goes live.
+- **Bybit bot security audit** ([[Bybit Trading Bot - Security Audit]]) found 2 high/3 medium issues; 5 of them (#1, #3, #4, #5, #9) already fixed and pushed (gate 145/145, scripts 62/62, no exchange calls made).
+- Reviewed several repos from reels (declined 2 piracy/crack tools; recommended installing "Handy" dictation locally).
+
+**New projects waiting for your OK**
+- None brand-new, but the Daily Streaks Kit now has full launch materials ready — still blocked on your Studio play-test.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Bybit: do the hardened-install machine steps (README §2b: dedicated user, root-owned paths, sudoers rule, new crontab), switch scripts to a read-only key, and test `/close` on testnet before the next live run.
+- Check the trading key isn't given to the `bybit-official-trading-server` MCP and pin its version (audit #2, still open).
+- Send the Threads video screenshots you mentioned (the link itself is blocked here).
+- Try the "Four Web Effects" demo and `web-effects-kit` on your iPhone and say if it runs smoothly.
+- Game Asset Store: Studio-test the Daily Streaks Kit, then approve the launch copy.
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- Nothing automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-03
 
 **Done overnight**
