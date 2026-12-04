@@ -75,3 +75,26 @@ The working code is saved as the project skill `web-effects-kit` (`.claude/skill
 
 Use for: client landing pages, dashboard backgrounds, reel graphics (render to video with hyperframes/Remotion).
 Not verified: on a real iPhone (tested in headless Chromium at 390x844 only).
+
+## 2026-12-04: "4 repos that feel illegal" reel (raycfu) + agency-agents
+
+The reel names GitHub **users**, not repos. Their top repos, checked on GitHub:
+
+| User | Main repos | Verdict |
+| --- | --- | --- |
+| `grqz` | `grqz` (1.9k stars, unclear experiments), forks/plugins of yt-dlp (YouTube downloader) | Skip. yt-dlp is legal software, but downloading other people's videos breaks YouTube's terms. Use it only for videos you own or have rights to |
+| `WitherOrNot` | StartAllBack crack, Muse Dash DLC unlock, Windows activation guide | **Won't install.** These are software cracks/piracy |
+| `yuliskov` | **SmartTube** (36.9k stars, MIT): YouTube app for Android TV with ad and sponsor skipping | Fine for personal use on an Android TV / Fire TV (sideload from the GitHub releases page). Not a Claude skill, and nothing to install here |
+| `TheMythologist` | **GenP** (Adobe crack), android lock-screen cracker, Medium paywall bypass | **Won't install.** Piracy, lock bypassing and paywall bypassing |
+
+### msitarzewski/agency-agents (173k stars, MIT, updated 2026-12-03)
+"230 AI employees" = ~320 agent prompt files (personas with workflows), grouped by department.
+- Full library copied to `agents-library/agency-agents/` (not auto-loaded, to save context).
+- 14 enabled in `.claude/agents/` (renamed to kebab-case; each says where it came from):
+  `roblox-systems-scripter`, `roblox-experience-designer`, `roblox-avatar-creator`, `economy-designer`,
+  `level-designer`, `narrative-designer`, `ui-designer`, `ux-architect`, `reality-checker`,
+  `marketing-tiktok-strategist`, `marketing-instagram-curator`, `marketing-short-video-editing-coach`,
+  `mobile-app-builder`, `frontend-developer`.
+- To enable another one, copy its `.md` from `agents-library/agency-agents/<department>/` into `.claude/agents/`
+  and set `name:` to kebab-case. Their `install.sh` was not run (it deletes folders; manual copy is safer).
+- Overlap: the house agents (`game-designer`, `roblox-engineer`, `qa-tester`) still own their projects. The new ones are specialists to call for second opinions.

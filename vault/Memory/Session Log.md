@@ -1,6 +1,25 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: "Illegal repos" reel + agency-agents
+**Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** web-fetch
+
+**Owner asked**
+- Install the repos from two more reels (4 GitHub users, plus msitarzewski/agency-agents).
+
+**What was done**
+- Checked all 4 users. Declined the crack/piracy repos (WitherOrNot, TheMythologist). SmartTube is fine for personal TV use; grqz skipped.
+- agency-agents: full library in `agents-library/`, 14 relevant agents enabled in `.claude/agents/`. Added `.graphifyignore` for third-party folders.
+
+**Not verified**
+- New agents not yet used on a real task.
+
+**Decisions** (also in [[Decisions]])
+- No cracks or piracy tools get installed.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: Tried 4 web-effect repos, published a demo, saved web-effects-kit
 **Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** none
 
