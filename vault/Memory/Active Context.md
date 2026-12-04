@@ -1,12 +1,14 @@
 ---
 tags: [memory]
-updated: 2026-11-15
+updated: 2026-12-04
 ---
 # Active Context
 
 > Rewrite this note at the end of every session so it's true *now*. Keep it short.
 
 ## Current focus
+**2026-12-04:** reviewed 3 repos from a reel, see [[Repo Reviews]]. Owner's pick: install Handy (free offline dictation) on the PC.
+
 **Newest (2026-11-09): [[Game Asset Store]]**: sell original game assets. Research picked Roblox Luau kits; the first kit is built and waiting on the owner's Studio test.
 
 **Sproutling Isles is now a large open-world fantasy RPG, built almost entirely 2026-10-21 to 2026-10-24**

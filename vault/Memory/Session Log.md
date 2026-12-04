@@ -1,6 +1,21 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Repo review from a reel (Handy, OmniVoice, HeyGem.ai)
+**Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** web-fetch
+
+**Owner asked**
+- Screenshot of a "Best GitHub Repos" reel + "Implement skill" (github-repo-from-video).
+
+**What was done**
+- Checked all three repos on GitHub. Verdicts in [[Repo Reviews]]: Handy = set up now on the PC; OmniVoice = try the free HuggingFace Space; HeyGem.ai = skip (rebranded fork of Duix-Avatar, needs NVIDIA GPU + Docker + ~130 GB).
+
+**Not verified**
+- Last-commit dates (not shown on fetched pages). Nothing installed.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-11-15 21:20: local hourly run — Sproutling Isles: Daily Tasks rolled from the saved level
 **Device:** PC (desktop app) · **Branch:** `claude/roblox-popular-game-trends-6u7sie` (worktree `fhp-roblox-wt`, `7e286a5`) · **Agents used:** none (orchestrator inline; one-line fix after a static review)
 
