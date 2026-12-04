@@ -74,6 +74,7 @@ memory (`memory/decision.json`, `learnings.md`, `trades.jsonl`) and audit logs b
 - [x] (app-engineer, 2026-12-04, `70ec213`) Serialize order checks so two orders can't both pass the caps (#3)
 - [x] (app-engineer, 2026-12-04, `cab48e2`) Validate stop distance, symbol allow-list and the 1% risk rule in the gate (#4)
 - [ ] (owner) Do the machine steps in README section 2b "Hardened install": `riskgate` user, gate in root-owned `/opt/risk-gate`, state in `/var/lib/risk-gate`, paths in `/etc/risk-gate/gate.env`, key in `credentials.env` (0400) and **removed from `~/.codex/config.toml`**, sudoers rule for `start-gate.sh`, new crontab (with `flock -n`), then the step 10 checks
-- [ ] (app-engineer) Audit #5: Telegram `/close` can't reach the key in the hardened layout; route it through the gate
-- [ ] (app-engineer) Audit #9: a halt-file permission error counts as "not halted"; make it fail closed
+- [x] (app-engineer, 2026-12-04, `1ba9502`) Audit #5: Telegram `/close` can't reach the key in the hardened layout; route it through the gate
+- [x] (app-engineer, 2026-12-04, `8a85c65`) Audit #9: a halt-file permission error counts as "not halted"; make it fail closed
 - Note: new gate limits are estimates: max stop distance 10% of mark, 1% risk +5% tolerance. Revisit with real ATR data.
+- [ ] (owner) After #5: rename the scripts' key to `BYBIT_READ_API_KEY`/`BYBIT_READ_API_SECRET` (read-only key), remove `BYBIT_API_*` from the cron and Telegram environment, set `RISK_GATE_START_CMD=/opt/risk-gate/bin/start-gate.sh`, then test `/close` once on testnet. Note: on mainnet `/close` refuses to run until the hardened setup is in place.

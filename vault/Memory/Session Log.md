@@ -1,6 +1,15 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Bybit audit #5 and #9 fixed
+**Device:** phone · **Branch:** `claude/bybit-trading-bot-risk-gate-r7apfr` · **Agents used:** app-engineer
+
+- `8a85c65` kill switch fails closed; `1ba9502` read-only key for scripts, `/close` via hardened gate launch with allow-listed env.
+- Orchestrator re-ran tests: gate 145/145, scripts 62/62. Not tested on a real machine or testnet.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: Bybit gate hardened (audit fixes 1, 3, 4)
 **Device:** phone · **Branch:** `claude/bybit-trading-bot-risk-gate-r7apfr` (+ vault on `main`) · **Agents used:** app-engineer
 
