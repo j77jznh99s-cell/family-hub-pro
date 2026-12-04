@@ -14,3 +14,5 @@ export const BOT_DIR = path.resolve(RISK_GATE_DIR, "..");
 export const HALT_FILE = path.join(BOT_DIR, "HALT_TRADING");
 export const LOG_DIR = path.join(BOT_DIR, "logs");
 export const AUDIT_LOG = path.join(LOG_DIR, "audit.jsonl");
+/** Cross-process trade lock taken around check + submit (see lock.ts). */
+export const LOCK_FILE = path.join(LOG_DIR, "risk-gate.lock");

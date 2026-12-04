@@ -5,9 +5,19 @@ import { z } from "zod";
 import { createBybitClient } from "./bybit.js";
 import { ALLOWED_SYMBOLS, checkCancel, checkClose, checkLeverage, checkOrder } from "./checks.js";
 import { runGated } from "./gate.js";
+import { createTradeLock } from "./lock.js";
+import { LOCK_FILE } from "./paths.js";
 import type { OrderRequest } from "./types.js";
 
 const bybit = createBybitClient();
+
+// Entries and leverage changes run check + submit under one lock (in-process
+// mutex + cross-process lock file) so parallel calls or overlapping gate
+// processes can't both pass the position/notional caps. Closes and cancels
+// stay unlocked: they reduce risk and must never wait on or fail for a lock.
+const tradeLock = createTradeLock(LOCK_FILE, {
+  warn: (m) => console.error(`[risk-gate] ${m}`),
+});
 
 // Exact, case-sensitive symbol list for entries and leverage changes
 // (STRATEGY.md "Pairs"). checks.ts enforces the same list again.
@@ -63,6 +73,7 @@ server.registerTool(
       request: req,
       check: () => checkOrder(req, bybit),
       submit: () => bybit.placeOrder(req),
+      exclusive: tradeLock,
       messages: {
         checkError: (msg) => `Gate error while checking order: ${msg}`,
         rejected: (reason) => `REJECTED (${reason}). Do not retry this action with different numbers.`,
@@ -117,6 +128,7 @@ server.registerTool(
       request: { symbol, leverage },
       check: () => checkLeverage(symbol, leverage),
       submit: () => bybit.setLeverage(symbol, leverage),
+      exclusive: tradeLock,
       messages: {
         checkError: (msg) => `Gate error while checking leverage: ${msg}`,
         rejected: (reason) => `REJECTED (${reason}). Do not retry with a different leverage value.`,

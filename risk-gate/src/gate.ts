@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { appendAudit, type AuditEntry } from "./audit.js";
+import { LockUnavailableError, type ExclusiveFn } from "./lock.js";
 import type { GateResult } from "./types.js";
 
 export type AuditFn = (entry: Omit<AuditEntry, "ts">) => unknown;
@@ -33,6 +34,12 @@ export interface GatedSpec {
    */
   riskReducing?: boolean;
   audit?: AuditFn;
+  /**
+   * Runs check -> submit as one locked step (see lock.ts). Set for entries
+   * and leverage changes. If the lock can't be taken the action is rejected
+   * with reason "trade_lock" and nothing is sent.
+   */
+  exclusive?: ExclusiveFn;
   /** Operator-facing warnings (stderr by default; stdout is the MCP channel). */
   warn?: (message: string) => void;
 }
@@ -118,8 +125,30 @@ function text(t: string, isError = false): ToolResult {
  * exchange actually did.
  */
 export async function runGated(spec: GatedSpec): Promise<ToolResult> {
-  const audit: AuditFn = spec.audit ?? appendAudit;
-  const warn = spec.warn ?? ((m: string) => console.error(`[risk-gate] ${m}`));
+  if (!spec.exclusive) return runGatedUnlocked(spec);
+  try {
+    return await spec.exclusive(() => runGatedUnlocked(spec));
+  } catch (err) {
+    if (!(err instanceof LockUnavailableError)) throw err;
+    const { audit, warn } = defaults(spec);
+    try {
+      audit({ tool: spec.tool, request: spec.request, checks: [], result: "rejected", reason: `trade_lock: ${err.message}` });
+    } catch (auditErr) {
+      warn(`${spec.tool}: audit log write failed for a "rejected" entry: ${errMsg(auditErr)}`);
+    }
+    return text(spec.messages.rejected("trade_lock"));
+  }
+}
+
+function defaults(spec: GatedSpec): { audit: AuditFn; warn: (m: string) => void } {
+  return {
+    audit: spec.audit ?? appendAudit,
+    warn: spec.warn ?? ((m: string) => console.error(`[risk-gate] ${m}`)),
+  };
+}
+
+async function runGatedUnlocked(spec: GatedSpec): Promise<ToolResult> {
+  const { audit, warn } = defaults(spec);
   const { tool, request, messages } = spec;
 
   // Best-effort audit for paths that never touch the exchange: a failed write
