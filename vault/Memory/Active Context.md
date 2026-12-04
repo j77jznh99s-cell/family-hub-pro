@@ -7,6 +7,8 @@ updated: 2026-12-04
 > Rewrite this note at the end of every session so it's true *now*. Keep it short.
 
 ## Current focus
+**2026-12-04 (latest):** 58 project skills installed and the first ones put to work on [[Game Asset Store]]: landing page artifact, [[Game Asset Store - Launch Kit]] (reels, captions, carousel), a 17 s promo MP4. All wait on the owner's Studio test of the kit. [[Bybit Trading Bot - Security Audit]] found 2 high issues; **owner to say whether to fix #1, #3 and #4** (gate-tightening only). Owner to send Threads video screenshots.
+
 **2026-12-04:** reviewed 3 repos from a reel, see [[Repo Reviews]]. Recommended: install Handy (free offline dictation) on the PC.
 Same day: installed 27 new project skills from a second reel (video: ffmpeg-skill, hyperframes; marketing: ig-*, seo-*; security-audit; line-art-animation). See [[Repo Reviews]].
 Then tried 4 web-effect libraries: demo artifact "Four Web Effects" + `web-effects-kit` skill. Owner to open it on the iPhone and say if it runs smoothly.

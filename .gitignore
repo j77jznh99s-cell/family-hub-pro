@@ -12,3 +12,4 @@ dump.rdb
 .DS_Store
 graphify-out/cache/
 graphify-out/manifest.json
+__pycache__/
