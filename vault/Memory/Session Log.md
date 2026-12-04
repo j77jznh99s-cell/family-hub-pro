@@ -1,6 +1,27 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Installed all remaining skills and put them to work
+**Device:** phone · **Branches:** `claude/beautiful-davinci-jlsn5m` + `main`; `claude/elegant-carson-k0ja0u` (asset store) · **Agents used:** 3 general-purpose (marketing, video, security), web-fetch
+
+**Owner asked**
+- "Install and implement all the skills." Later: read a Threads video link (blocked, see below).
+
+**What was done**
+- Installed the rest: 20 more claude-seo skills, 7 more HyperFrames skills, agent-browser (CLI tested on localhost), cartoon-3d-short (without the copied channel stills). 58 project skills now. Still skipped: BugHunter, t3code, crack repos.
+- **Landing page** for Daily Streaks Kit (web-effects-kit + Product JSON-LD, QA'd with agent-browser): artifact https://claude.ai/artifact/6SYBQEUMQapYbTFsg78caE; source on the asset branch `products/game-assets/daily-streaks-site/`.
+- **Launch pack** (ig-reel, ig-caption, ig-carousel, ig-plan, ig-human, seo-content, seo-schema): [[Game Asset Store - Launch Kit]] + 9 carousel PNGs in `Attachments/daily-streaks-carousel/`.
+- **Promo video** (hyperframes, hyperframes-registry, ffmpeg-skill): `Attachments/daily-streaks-promo.mp4`, 17 s, 1080x1920, -14 LUFS; source on the asset branch `products/game-assets/daily-streaks-promo/`.
+- **Security audit** of the Bybit bot (security-audit skill): [[Bybit Trading Bot - Security Audit]]. 2 high, 3 medium. No code changed.
+- Threads link: threads.com is blocked by this environment's network and needs a login anyway; asked the owner for screenshots.
+
+**Not verified**
+- Nothing posted or published. The kit is still not Studio-tested, so all marketing waits for that.
+- line-art-animation, cartoon-3d-short, the remaining SEO skills and the 14 new agents haven't been used on a task yet.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: "Illegal repos" reel + agency-agents
 **Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** web-fetch
 

@@ -74,3 +74,9 @@ Build **one Roblox Luau systems kit first: "Daily Tasks and Streaks" (or a 3-sys
 - [ ] qa-tester: code review of the kit and originality check ([[Gumroad Digital Products]] section 6).
 - [ ] roblox-engineer: pack 2 candidates (waystone fast-travel kit, bestiary/journal kit), or a 3-in-1 bundle at about $19.99 once pack 1 has sales data.
 - [ ] market-researcher: open the DevForum top-sellers thread and real Gumroad/itch.io Roblox kit listings for comps when the network allows.
+
+## Launch materials (2026-12-04), all waiting on the owner's Studio test
+- Landing page preview: https://claude.ai/artifact/6SYBQEUMQapYbTFsg78caE (source `products/game-assets/daily-streaks-site/`)
+- [[Game Asset Store - Launch Kit]]: 3 reels, captions, 7-day plan, carousel (`vault/Attachments/daily-streaks-carousel/`)
+- Promo video: `vault/Attachments/daily-streaks-promo.mp4` (source `products/game-assets/daily-streaks-promo/`)
+- [ ] (owner) Studio play-test the kit, then approve copy, then publish on Gumroad/itch.io and swap the landing page's "coming soon" for the real link

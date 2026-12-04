@@ -67,3 +67,9 @@ memory (`memory/decision.json`, `learnings.md`, `trades.jsonl`) and audit logs b
   testnet/paper exercise? Decides whether cron + Telegram get enabled at all.
 - [ ] once a real manual cycle runs clean: trigger each rejection path live (halt / daily-loss / notional /
   leverage / price / position-cap) before enabling `crontab.txt`.
+
+## Tasks added 2026-12-04 (from [[Bybit Trading Bot - Security Audit]])
+- [ ] (owner) Check that the trading key is NOT given to the `bybit-official-trading-server` MCP, and pin its version (audit #2)
+- [ ] (app-engineer, after owner OK) Move the kill switch, gate build and audit log out of the folder Codex can write to (#1)
+- [ ] (app-engineer, after owner OK) Serialize order checks so two orders can't both pass the caps (#3)
+- [ ] (app-engineer, after owner OK) Validate stop distance, symbol allow-list and the 1% risk rule in the gate (#4)
