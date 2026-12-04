@@ -153,6 +153,15 @@ function requireList<T>(list: T[] | undefined | null, what: string): T[] {
   return list;
 }
 
+/** Fail closed if the exchange answered for a different (or no) symbol. */
+function requireRowSymbol(actual: unknown, expected: string, what: string): void {
+  if (actual !== expected) {
+    throw new Error(
+      `Bybit ${what} row is for symbol ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`
+    );
+  }
+}
+
 /** Pure parser for /v5/account/wallet-balance. Exported for tests. */
 export function parseWalletEquity(result: {
   list?: Array<{ totalEquity?: unknown }> | null;
@@ -166,25 +175,27 @@ export function parseWalletEquity(result: {
 
 /** Pure parser for /v5/market/tickers mark price. Exported for tests. */
 export function parseMarkPrice(
-  result: { list?: Array<{ markPrice?: unknown }> | null },
+  result: { list?: Array<{ symbol?: unknown; markPrice?: unknown }> | null },
   symbol: string
 ): number {
   const row = requireList(result?.list, `tickers ${symbol}`)[0];
   if (!row) {
     throw new Error(`Could not resolve mark price for ${symbol}: empty ticker list`);
   }
+  requireRowSymbol(row.symbol, symbol, "ticker");
   return parseExchangeNumber(row.markPrice, `markPrice (${symbol})`, { positive: true });
 }
 
 /** Pure parser for /v5/position/list leverage. Exported for tests. */
 export function parseLeverage(
-  result: { list?: Array<{ leverage?: unknown }> | null },
+  result: { list?: Array<{ symbol?: unknown; leverage?: unknown }> | null },
   symbol: string
 ): number {
   const row = requireList(result?.list, `position list ${symbol}`)[0];
   if (!row) {
     throw new Error(`No position/leverage record for ${symbol}`);
   }
+  requireRowSymbol(row.symbol, symbol, "position");
   return parseExchangeNumber(row.leverage, `leverage (${symbol})`, { positive: true });
 }
 
@@ -327,14 +338,14 @@ export function createBybitClient(): BybitClient {
 
     async markPrice(symbol: string): Promise<number> {
       const result = await signedRequest<{
-        list?: Array<{ markPrice?: unknown }> | null;
+        list?: Array<{ symbol?: unknown; markPrice?: unknown }> | null;
       }>("GET", "/v5/market/tickers", { category: CATEGORY, symbol });
       return parseMarkPrice(result, symbol);
     },
 
     async leverage(symbol: string): Promise<number> {
       const result = await signedRequest<{
-        list?: Array<{ leverage?: unknown }> | null;
+        list?: Array<{ symbol?: unknown; leverage?: unknown }> | null;
       }>("GET", "/v5/position/list", { category: CATEGORY, symbol });
       return parseLeverage(result, symbol);
     },

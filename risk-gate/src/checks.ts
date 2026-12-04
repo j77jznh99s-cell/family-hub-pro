@@ -9,10 +9,50 @@ const LEVERAGE_CAP: Record<string, number> = {
 };
 const DEFAULT_LEVERAGE_CAP = 5;
 
+/**
+ * Exact list of symbols the gate will open or re-leverage, from STRATEGY.md's
+ * "Pairs" line. Matching is exact and case-sensitive: "btcusdt", " BTCUSDT"
+ * and "" are rejected, not normalised, so a case variant can never slip past
+ * the one-position-per-symbol check. Closes and cancels are not restricted
+ * (they reduce risk and must work for any position that exists).
+ */
+export const ALLOWED_SYMBOLS: readonly string[] = ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
+
+/** STRATEGY.md "Sizing": risk 1% of equity per trade. */
+export const RISK_PER_TRADE_PCT = 0.01;
+/**
+ * Relative slack on the 1% risk rule, so a qty the model computed from a
+ * slightly older price (or rounded to the exchange's lot step) is not
+ * rejected: the cap is RISK_PER_TRADE_PCT * (1 + RISK_TOLERANCE) of equity,
+ * i.e. 1.05% with 0.05. Raising it loosens the gate.
+ */
+export const RISK_TOLERANCE = 0.05;
+/**
+ * Largest allowed |mark - stop| as a fraction of mark. STRATEGY.md puts the
+ * stop at 1.5x ATR(14) on the 4h chart; for BTC/ETH/SOL that is usually a
+ * few percent of price (estimate, not measured against market data), so 10%
+ * leaves room for volatile weeks while rejecting "no real stop" values such
+ * as a BTC long with stop 0.0001. Raising it loosens the gate.
+ */
+export const MAX_STOP_DISTANCE_PCT = 0.1;
+
 const DAILY_LOSS_CAP_PCT = 0.05;
 const NOTIONAL_CAP_PCT = 0.3;
 const PRICE_SANITY_PCT = 0.02;
 const MAX_OPEN_POSITIONS = 3;
+
+export function isAllowedSymbol(symbol: unknown): symbol is string {
+  return typeof symbol === "string" && ALLOWED_SYMBOLS.includes(symbol);
+}
+
+/** Symbol allow-list step shared by checkOrder and checkLeverage. */
+function symbolStep(symbol: unknown): CheckStep {
+  return {
+    name: "symbol_allowlist",
+    passed: isAllowedSymbol(symbol),
+    detail: { symbol, allowed: ALLOWED_SYMBOLS },
+  };
+}
 
 export function leverageCapFor(symbol: string): number {
   return LEVERAGE_CAP[symbol] ?? DEFAULT_LEVERAGE_CAP;
@@ -72,6 +112,16 @@ export async function checkOrder(
     return reject("kill_switch", checks);
   }
 
+  const sym = symbolStep(req.symbol);
+  checks.push(sym);
+  if (!sym.passed) {
+    return reject("symbol_allowlist", checks);
+  }
+
+  if (req.side !== "long" && req.side !== "short") {
+    return rejectInput("side", req.side, checks);
+  }
+
   // input_sanity: checkOrder is exported, so re-validate even though zod
   // checks these at the MCP boundary.
   if (!isPositiveFinite(req.qty)) {
@@ -80,6 +130,16 @@ export async function checkOrder(
   if (req.price !== undefined && !isPositiveFinite(req.price)) {
     return rejectInput("price", req.price, checks);
   }
+  // Every entry must carry a stop loss and a take profit (STRATEGY.md
+  // "Execution": attach both to the entry order).
+  if (!isPositiveFinite(req.stop)) {
+    return rejectInput("stop", req.stop, checks);
+  }
+  if (!isPositiveFinite(req.take_profit)) {
+    return rejectInput("take_profit", req.take_profit, checks);
+  }
+  const stop = req.stop as number;
+  const takeProfit = req.take_profit as number;
 
   const equity = await bybit.equityUsdt();
   if (!isPositiveFinite(equity)) {
@@ -103,6 +163,43 @@ export async function checkOrder(
   if (!isPositiveFinite(mark)) {
     return rejectInput("mark", mark, checks);
   }
+  // Stop below mark and take profit above it for a long; mirrored for a short.
+  const sideOk =
+    req.side === "long"
+      ? stop < mark && takeProfit > mark
+      : stop > mark && takeProfit < mark;
+  checks.push({
+    name: "stop_tp_side",
+    passed: sideOk,
+    detail: { side: req.side, mark, stop, take_profit: takeProfit },
+  });
+  if (!sideOk) {
+    return reject("stop_tp_side", checks);
+  }
+
+  const stopDistance = Math.abs(mark - stop);
+  const stopDistanceOk = stopDistance / mark <= MAX_STOP_DISTANCE_PCT;
+  checks.push({
+    name: "stop_distance",
+    passed: stopDistanceOk,
+    detail: { stopDistance, mark, maxPct: MAX_STOP_DISTANCE_PCT },
+  });
+  if (!stopDistanceOk) {
+    return reject("stop_distance", checks);
+  }
+
+  const risk = req.qty * stopDistance;
+  const riskCap = RISK_PER_TRADE_PCT * (1 + RISK_TOLERANCE) * equity;
+  const riskOk = risk <= riskCap;
+  checks.push({
+    name: "risk_per_trade",
+    passed: riskOk,
+    detail: { risk, riskCap, equity, pct: RISK_PER_TRADE_PCT, tolerance: RISK_TOLERANCE },
+  });
+  if (!riskOk) {
+    return reject("risk_per_trade", checks);
+  }
+
   const notional = req.qty * mark;
   const notionalOk = notional <= NOTIONAL_CAP_PCT * equity;
   checks.push({
@@ -143,7 +240,11 @@ export async function checkOrder(
 
   const positions = await bybit.openPositions();
   const wouldExceedMax = positions.length >= MAX_OPEN_POSITIONS;
-  const alreadyOpenOnSymbol = positions.some((p) => p.symbol === req.symbol);
+  // Case-insensitive on purpose: stricter than exact match if the exchange
+  // ever reports a symbol in a different case.
+  const alreadyOpenOnSymbol = positions.some(
+    (p) => p.symbol.toUpperCase() === req.symbol.toUpperCase()
+  );
   const positionCapOk = !wouldExceedMax && !alreadyOpenOnSymbol;
   checks.push({
     name: "position_cap",
@@ -183,6 +284,12 @@ export function checkLeverage(symbol: string, leverage: number): GateResult {
   const checks: CheckStep[] = [checkHalt()];
   if (!checks[0].passed) {
     return reject("kill_switch", checks);
+  }
+
+  const sym = symbolStep(symbol);
+  checks.push(sym);
+  if (!sym.passed) {
+    return reject("symbol_allowlist", checks);
   }
 
   if (!isValidLeverage(leverage)) {

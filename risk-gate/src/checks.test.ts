@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { HALT_FILE } from "./paths.js";
-import { checkClose, checkLeverage, checkOrder } from "./checks.js";
+import {
+  MAX_STOP_DISTANCE_PCT,
+  RISK_PER_TRADE_PCT,
+  RISK_TOLERANCE,
+  checkClose,
+  checkLeverage,
+  checkOrder,
+} from "./checks.js";
 import type { BybitClient, OrderRequest, Position } from "./types.js";
 
 function fakeBybit(overrides: Partial<BybitClient> = {}): BybitClient {
@@ -270,5 +277,161 @@ describe("checkLeverage", () => {
     const result = checkLeverage("BTCUSDT", 1);
     assert.equal(result.approved, true);
     assert.ok(result.checks.every((c) => c.passed));
+  });
+});
+
+// Audit finding 4: symbol allow-list, stop / take-profit side, maximum stop
+// distance and the strategy's 1% risk rule. Fake client: BTC mark 50,000,
+// equity 10,000, so the risk cap is 10,000 * 1% * 1.05 = 105 USDT.
+describe("checkOrder order-shape checks (audit finding 4)", () => {
+  beforeEach(() => {
+    if (fs.existsSync(HALT_FILE)) fs.rmSync(HALT_FILE);
+  });
+  after(() => {
+    if (fs.existsSync(HALT_FILE)) fs.rmSync(HALT_FILE);
+  });
+
+  async function expectReject(order: OrderRequest, reason: string, bybit = fakeBybit()) {
+    const result = await checkOrder(order, bybit);
+    assert.equal(result.approved, false, `expected ${reason}`);
+    assert.equal(result.reason, reason);
+    return result;
+  }
+
+  it("constants match STRATEGY.md and the documented bounds", () => {
+    assert.equal(RISK_PER_TRADE_PCT, 0.01);
+    assert.equal(RISK_TOLERANCE, 0.05);
+    assert.equal(MAX_STOP_DISTANCE_PCT, 0.1);
+  });
+
+  it("rejects a symbol outside the strategy's three pairs", async () => {
+    await expectReject({ ...baseOrder, symbol: "PEPEUSDT" }, "symbol_allowlist");
+  });
+
+  it("rejects a lowercase or padded symbol instead of normalising it", async () => {
+    await expectReject({ ...baseOrder, symbol: "btcusdt" }, "symbol_allowlist");
+    await expectReject({ ...baseOrder, symbol: " BTCUSDT" }, "symbol_allowlist");
+  });
+
+  it("rejects an empty symbol", async () => {
+    await expectReject({ ...baseOrder, symbol: "" }, "symbol_allowlist");
+  });
+
+  it("rejects btcusdt while a BTCUSDT position is open", async () => {
+    const bybit = fakeBybit({
+      openPositions: async () => [
+        { symbol: "BTCUSDT", side: "Buy", size: 0.01, leverage: 5, unrealisedPnl: 0, markPrice: 50000 },
+      ],
+    });
+    await expectReject({ ...baseOrder, symbol: "btcusdt" }, "symbol_allowlist", bybit);
+  });
+
+  it("treats an open position reported in another case as the same symbol", async () => {
+    const bybit = fakeBybit({
+      openPositions: async () => [
+        { symbol: "btcusdt", side: "Buy", size: 0.01, leverage: 5, unrealisedPnl: 0, markPrice: 50000 },
+      ],
+    });
+    await expectReject(baseOrder, "position_cap", bybit);
+  });
+
+  it("rejects an unknown side", async () => {
+    const result = await expectReject(
+      { ...baseOrder, side: "flat" as unknown as OrderRequest["side"] },
+      "input_sanity"
+    );
+    assert.equal(result.checks.at(-1)?.detail?.field, "side");
+  });
+
+  it("rejects an entry with no stop loss", async () => {
+    const result = await expectReject({ ...baseOrder, stop: undefined }, "input_sanity");
+    assert.equal(result.checks.at(-1)?.detail?.field, "stop");
+  });
+
+  it("rejects an entry with no take profit", async () => {
+    const result = await expectReject({ ...baseOrder, take_profit: undefined }, "input_sanity");
+    assert.equal(result.checks.at(-1)?.detail?.field, "take_profit");
+  });
+
+  it("rejects a long with the stop above the mark", async () => {
+    await expectReject({ ...baseOrder, stop: 51000, take_profit: 53000 }, "stop_tp_side");
+  });
+
+  it("rejects a long with the stop exactly at the mark", async () => {
+    await expectReject({ ...baseOrder, stop: 50000 }, "stop_tp_side");
+  });
+
+  it("rejects a long with the take profit below the mark", async () => {
+    await expectReject({ ...baseOrder, take_profit: 49500 }, "stop_tp_side");
+  });
+
+  it("rejects a short with the stop below the mark", async () => {
+    await expectReject(
+      { ...baseOrder, side: "short", stop: 49000, take_profit: 47000 },
+      "stop_tp_side"
+    );
+  });
+
+  it("rejects a short with the take profit above the mark", async () => {
+    await expectReject(
+      { ...baseOrder, side: "short", stop: 51000, take_profit: 52000 },
+      "stop_tp_side"
+    );
+  });
+
+  it("approves a short with the stop above and take profit below the mark", async () => {
+    const result = await checkOrder(
+      { ...baseOrder, side: "short", stop: 51000, take_profit: 47000 },
+      fakeBybit()
+    );
+    assert.equal(result.approved, true);
+    assert.ok(result.checks.every((c) => c.passed));
+  });
+
+  it("rejects a long with a near-zero stop (no real stop loss)", async () => {
+    await expectReject({ ...baseOrder, stop: 0.0001 }, "stop_distance");
+  });
+
+  it("rejects a stop just beyond the maximum distance", async () => {
+    // 10.2% below mark; qty tiny so the risk rule alone would pass.
+    await expectReject({ ...baseOrder, qty: 0.001, stop: 44900 }, "stop_distance");
+  });
+
+  it("allows a stop exactly at the maximum distance", async () => {
+    const result = await checkOrder({ ...baseOrder, qty: 0.01, stop: 45000 }, fakeBybit());
+    assert.equal(result.approved, true); // risk 0.01 * 5000 = 50 <= 105
+  });
+
+  it("rejects an order that risks more than 1% of equity (plus tolerance)", async () => {
+    // 0.06 * |50000 - 48000| = 120 USDT > 105; notional 3000 is within the 30% cap.
+    const result = await expectReject({ ...baseOrder, qty: 0.06, stop: 48000 }, "risk_per_trade");
+    const step = result.checks.find((c) => c.name === "risk_per_trade");
+    assert.equal(step?.detail?.risk, 120);
+  });
+
+  it("approves exactly 1% risk and risk inside the tolerance", async () => {
+    const exact = await checkOrder({ ...baseOrder, qty: 0.05, stop: 48000 }, fakeBybit()); // 100
+    assert.equal(exact.approved, true);
+    const inTol = await checkOrder({ ...baseOrder, qty: 0.052, stop: 48000 }, fakeBybit()); // 104
+    assert.equal(inTol.approved, true);
+  });
+
+  it("checks the kill switch before the symbol allow-list", async () => {
+    fs.writeFileSync(HALT_FILE, "");
+    await expectReject({ ...baseOrder, symbol: "PEPEUSDT" }, "kill_switch");
+  });
+});
+
+describe("checkLeverage symbol allow-list (audit finding 4)", () => {
+  beforeEach(() => {
+    if (fs.existsSync(HALT_FILE)) fs.rmSync(HALT_FILE);
+  });
+
+  it("rejects leverage changes on symbols outside the strategy", () => {
+    for (const bad of ["PEPEUSDT", "btcusdt", ""]) {
+      const result = checkLeverage(bad, 2);
+      assert.equal(result.approved, false, `${JSON.stringify(bad)} should be rejected`);
+      assert.equal(result.reason, "symbol_allowlist");
+    }
   });
 });

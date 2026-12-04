@@ -3,11 +3,15 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { createBybitClient } from "./bybit.js";
-import { checkCancel, checkClose, checkLeverage, checkOrder } from "./checks.js";
+import { ALLOWED_SYMBOLS, checkCancel, checkClose, checkLeverage, checkOrder } from "./checks.js";
 import { runGated } from "./gate.js";
 import type { OrderRequest } from "./types.js";
 
 const bybit = createBybitClient();
+
+// Exact, case-sensitive symbol list for entries and leverage changes
+// (STRATEGY.md "Pairs"). checks.ts enforces the same list again.
+const allowedSymbol = z.enum(ALLOWED_SYMBOLS as [string, ...string[]]);
 
 const server = new McpServer({
   name: "risk-gate",
@@ -32,7 +36,7 @@ server.registerTool(
       "attached stop loss and take profit. Rejections must never be retried " +
       "with different numbers; log the rejection and stop processing that action.",
     inputSchema: {
-      symbol: z.string().describe("e.g. BTCUSDT"),
+      symbol: allowedSymbol.describe("One of BTCUSDT, ETHUSDT, SOLUSDT (exact case)"),
       side: z.enum(["long", "short"]),
       qty: z.number().positive(),
       stop: z.number().positive(),
@@ -78,7 +82,7 @@ server.registerTool(
       "order with reduceOnly set to true. Blocked only by the kill switch; " +
       "stays available past the daily loss cap since it is risk-reducing.",
     inputSchema: {
-      symbol: z.string(),
+      symbol: z.string().min(1),
     },
   },
   async ({ symbol }) =>
@@ -103,7 +107,7 @@ server.registerTool(
     title: "Set symbol leverage",
     description: "Enforces the symbol leverage cap before forwarding the change.",
     inputSchema: {
-      symbol: z.string(),
+      symbol: allowedSymbol,
       leverage: z.number().positive(),
     },
   },
@@ -128,8 +132,8 @@ server.registerTool(
     title: "Cancel an open order",
     description: "Logs and forwards the cancellation. Blocked only by the kill switch.",
     inputSchema: {
-      symbol: z.string(),
-      order_id: z.string(),
+      symbol: z.string().min(1),
+      order_id: z.string().min(1),
     },
   },
   async ({ symbol, order_id }) =>

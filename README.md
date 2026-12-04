@@ -207,6 +207,15 @@ fixtures) and confirm the request is rejected and logged:
 * A limit price more than 2% from mark → `price_sanity`.
 * A 4th open position, or a 2nd entry on a symbol already open →
   `position_cap`.
+* A symbol other than exactly `BTCUSDT`, `ETHUSDT` or `SOLUSDT` (including
+  `btcusdt` or an empty string) on `place_order` or `set_leverage` →
+  `symbol_allowlist`.
+* A long with its stop at/above mark or take profit at/below mark (mirrored
+  for shorts) → `stop_tp_side`; a missing stop or take profit → `input_sanity`.
+* A stop more than 10% from mark (`MAX_STOP_DISTANCE_PCT`) → `stop_distance`.
+* `qty * |mark - stop|` above 1% of equity, plus a 5% relative tolerance
+  (`RISK_PER_TRADE_PCT`, `RISK_TOLERANCE` in `risk-gate/src/checks.ts`) →
+  `risk_per_trade`.
 
 `risk-gate/src/checks.test.ts` already exercises all of these
 deterministically against a fake Bybit client — `npm run test:gate` is the

@@ -75,29 +75,40 @@ describe("parseWalletEquity", () => {
 
 describe("parseMarkPrice", () => {
   it("returns parsed mark price", () => {
-    assert.equal(parseMarkPrice({ list: [{ markPrice: "50000" }] }, "BTCUSDT"), 50000);
+    assert.equal(parseMarkPrice({ list: [{ symbol: "BTCUSDT", markPrice: "50000" }] }, "BTCUSDT"), 50000);
   });
 
   it("throws on blank, zero, missing or empty", () => {
-    assert.throws(() => parseMarkPrice({ list: [{ markPrice: "" }] }, "BTCUSDT"), /blank/);
-    assert.throws(() => parseMarkPrice({ list: [{ markPrice: "0" }] }, "BTCUSDT"), /> 0/);
-    assert.throws(() => parseMarkPrice({ list: [{}] }, "BTCUSDT"), /missing/);
+    assert.throws(() => parseMarkPrice({ list: [{ symbol: "BTCUSDT", markPrice: "" }] }, "BTCUSDT"), /blank/);
+    assert.throws(() => parseMarkPrice({ list: [{ symbol: "BTCUSDT", markPrice: "0" }] }, "BTCUSDT"), /> 0/);
+    assert.throws(() => parseMarkPrice({ list: [{ symbol: "BTCUSDT" }] }, "BTCUSDT"), /missing/);
     assert.throws(() => parseMarkPrice({ list: [] }, "BTCUSDT"), /BTCUSDT/);
     assert.throws(() => parseMarkPrice({}, "BTCUSDT"));
+  });
+
+  it("throws when the row is for another symbol, a different case, or has no symbol", () => {
+    assert.throws(() => parseMarkPrice({ list: [{ symbol: "ETHUSDT", markPrice: "3000" }] }, "BTCUSDT"), /expected "BTCUSDT"/);
+    assert.throws(() => parseMarkPrice({ list: [{ symbol: "btcusdt", markPrice: "50000" }] }, "BTCUSDT"), /expected/);
+    assert.throws(() => parseMarkPrice({ list: [{ markPrice: "50000" }] }, "BTCUSDT"), /expected/);
   });
 });
 
 describe("parseLeverage", () => {
   it("returns parsed leverage", () => {
-    assert.equal(parseLeverage({ list: [{ leverage: "3" }] }, "BTCUSDT"), 3);
+    assert.equal(parseLeverage({ list: [{ symbol: "BTCUSDT", leverage: "3" }] }, "BTCUSDT"), 3);
   });
 
   it("throws on blank, zero, non-numeric, missing row", () => {
-    assert.throws(() => parseLeverage({ list: [{ leverage: "" }] }, "BTCUSDT"), /blank/);
-    assert.throws(() => parseLeverage({ list: [{ leverage: "0" }] }, "BTCUSDT"), /> 0/);
-    assert.throws(() => parseLeverage({ list: [{ leverage: "x" }] }, "BTCUSDT"), /finite/);
-    assert.throws(() => parseLeverage({ list: [{}] }, "BTCUSDT"), /missing/);
+    assert.throws(() => parseLeverage({ list: [{ symbol: "BTCUSDT", leverage: "" }] }, "BTCUSDT"), /blank/);
+    assert.throws(() => parseLeverage({ list: [{ symbol: "BTCUSDT", leverage: "0" }] }, "BTCUSDT"), /> 0/);
+    assert.throws(() => parseLeverage({ list: [{ symbol: "BTCUSDT", leverage: "x" }] }, "BTCUSDT"), /finite/);
+    assert.throws(() => parseLeverage({ list: [{ symbol: "BTCUSDT" }] }, "BTCUSDT"), /missing/);
     assert.throws(() => parseLeverage({ list: [] }, "BTCUSDT"), /No position/);
+  });
+
+  it("throws when the row is for another symbol or has no symbol", () => {
+    assert.throws(() => parseLeverage({ list: [{ symbol: "SOLUSDT", leverage: "3" }] }, "BTCUSDT"), /expected "BTCUSDT"/);
+    assert.throws(() => parseLeverage({ list: [{ leverage: "3" }] }, "BTCUSDT"), /expected/);
   });
 });
 
