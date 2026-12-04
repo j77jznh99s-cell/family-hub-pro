@@ -58,8 +58,33 @@ export function leverageCapFor(symbol: string): number {
   return LEVERAGE_CAP[symbol] ?? DEFAULT_LEVERAGE_CAP;
 }
 
-function halted(): boolean {
-  return fs.existsSync(HALT_FILE);
+export interface HaltState {
+  halted: boolean;
+  /** Set when the halt file could not be checked (then halted is true). */
+  error?: string;
+}
+
+/**
+ * Kill-switch state, failing CLOSED (audit finding 9). Only a definite
+ * "no such file" (ENOENT) means not halted; the file existing, or any other
+ * error (permission denied, not a directory, I/O error...) means halted.
+ * fs.existsSync would turn those errors into "not halted". `stat` is
+ * injectable for tests.
+ */
+export function haltState(
+  file: string = HALT_FILE,
+  stat: (p: string) => unknown = fs.statSync
+): HaltState {
+  try {
+    stat(file);
+    return { halted: true };
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "ENOENT") return { halted: false };
+    const error = `cannot check halt file ${file} (${code ?? String(err)}); treating as halted`;
+    console.error(`[risk-gate] ${error}`);
+    return { halted: true, error };
+  }
 }
 
 function pass(checks: CheckStep[]): GateResult {
@@ -92,7 +117,10 @@ function rejectInput(field: string, value: unknown, checks: CheckStep[]): GateRe
  * switch is a full stop, not just an entry filter.
  */
 export function checkHalt(): CheckStep {
-  return { name: "kill_switch", passed: !halted() };
+  const state = haltState();
+  return state.error
+    ? { name: "kill_switch", passed: false, detail: { error: state.error } }
+    : { name: "kill_switch", passed: !state.halted };
 }
 
 /**

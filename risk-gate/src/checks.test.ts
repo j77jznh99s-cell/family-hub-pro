@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { HALT_FILE } from "./paths.js";
 import {
@@ -9,6 +11,7 @@ import {
   checkClose,
   checkLeverage,
   checkOrder,
+  haltState,
 } from "./checks.js";
 import type { BybitClient, OrderRequest, Position } from "./types.js";
 
@@ -433,5 +436,65 @@ describe("checkLeverage symbol allow-list (audit finding 4)", () => {
       assert.equal(result.approved, false, `${JSON.stringify(bad)} should be rejected`);
       assert.equal(result.reason, "symbol_allowlist");
     }
+  });
+});
+
+// Audit finding 9: the kill switch must fail CLOSED. Only ENOENT means "not
+// halted"; any other stat error means halted.
+describe("haltState (audit finding 9)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "halt-test-"));
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  function errno(code: string): Error {
+    return Object.assign(new Error(code), { code });
+  }
+
+  it("missing file: not halted", () => {
+    assert.deepEqual(haltState(path.join(dir, "HALT_TRADING")), { halted: false });
+  });
+
+  it("present file: halted", () => {
+    const f = path.join(dir, "HALT_PRESENT");
+    fs.writeFileSync(f, "");
+    assert.deepEqual(haltState(f), { halted: true });
+  });
+
+  it("permission error: halted, with the reason", () => {
+    const s = haltState("/x/HALT", () => {
+      throw errno("EACCES");
+    });
+    assert.equal(s.halted, true);
+    assert.match(s.error ?? "", /EACCES/);
+  });
+
+  it("an error with no code: halted", () => {
+    const s = haltState("/x/HALT", () => {
+      throw new Error("boom");
+    });
+    assert.equal(s.halted, true);
+    assert.match(s.error ?? "", /boom/);
+  });
+
+  it("a real path that can't be stat'd (ENOTDIR): halted", () => {
+    const file = path.join(dir, "plain-file");
+    fs.writeFileSync(file, "");
+    const s = haltState(path.join(file, "HALT_TRADING"));
+    assert.equal(s.halted, true);
+    assert.match(s.error ?? "", /ENOTDIR/);
+  });
+
+  it("only ENOENT counts as not halted", () => {
+    for (const code of ["EACCES", "EPERM", "EIO", "ELOOP", "ENAMETOOLONG", "ENOTDIR"]) {
+      const s = haltState("/x/HALT", () => {
+        throw errno(code);
+      });
+      assert.equal(s.halted, true, `${code} must fail closed`);
+    }
+    assert.equal(
+      haltState("/x/HALT", () => {
+        throw errno("ENOENT");
+      }).halted,
+      false
+    );
   });
 });
