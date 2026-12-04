@@ -91,3 +91,8 @@ and adding a [[Knowledge Graph]] memory layer instead. See the 2026-10-08 row ab
 ## 2026-12-04: No cracks or piracy tools from repo reels
 Claude declined to install software cracks, license bypasses, DLC unlockers, lock-screen crackers and paywall bypasses
 (WitherOrNot, TheMythologist/GenP). Repos like these are reviewed and logged in [[Repo Reviews]] but never installed.
+
+## 2026-12-04: Tighten the Bybit risk gate (audit #1, #3, #4)
+Owner approved fixing audit findings 1, 3 and 4. Gate now: 3-symbol allow-list, stop/TP side checks, max stop 10% of mark,
+1% risk rule (+5% tolerance), one order at a time (in-process + cross-process lock, fail closed), trusted paths from a
+root-owned `/etc/risk-gate/gate.env`. Branch `claude/bybit-trading-bot-risk-gate-r7apfr`, commits cab48e2, 70ec213, 75d85b6.

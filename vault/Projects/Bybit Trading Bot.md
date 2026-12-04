@@ -70,6 +70,10 @@ memory (`memory/decision.json`, `learnings.md`, `trades.jsonl`) and audit logs b
 
 ## Tasks added 2026-12-04 (from [[Bybit Trading Bot - Security Audit]])
 - [ ] (owner) Check that the trading key is NOT given to the `bybit-official-trading-server` MCP, and pin its version (audit #2)
-- [ ] (app-engineer, after owner OK) Move the kill switch, gate build and audit log out of the folder Codex can write to (#1)
-- [ ] (app-engineer, after owner OK) Serialize order checks so two orders can't both pass the caps (#3)
-- [ ] (app-engineer, after owner OK) Validate stop distance, symbol allow-list and the 1% risk rule in the gate (#4)
+- [x] (app-engineer, 2026-12-04, `75d85b6`) Move the kill switch, gate build and audit log out of the folder Codex can write to (#1)
+- [x] (app-engineer, 2026-12-04, `70ec213`) Serialize order checks so two orders can't both pass the caps (#3)
+- [x] (app-engineer, 2026-12-04, `cab48e2`) Validate stop distance, symbol allow-list and the 1% risk rule in the gate (#4)
+- [ ] (owner) Do the machine steps in README section 2b "Hardened install": `riskgate` user, gate in root-owned `/opt/risk-gate`, state in `/var/lib/risk-gate`, paths in `/etc/risk-gate/gate.env`, key in `credentials.env` (0400) and **removed from `~/.codex/config.toml`**, sudoers rule for `start-gate.sh`, new crontab (with `flock -n`), then the step 10 checks
+- [ ] (app-engineer) Audit #5: Telegram `/close` can't reach the key in the hardened layout; route it through the gate
+- [ ] (app-engineer) Audit #9: a halt-file permission error counts as "not halted"; make it fail closed
+- Note: new gate limits are estimates: max stop distance 10% of mark, 1% risk +5% tolerance. Revisit with real ATR data.
