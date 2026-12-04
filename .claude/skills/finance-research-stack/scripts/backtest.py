@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Free, stdlib-only backtester for the daily trading research review.
+
+Research only: it reads public price bars and never places orders or touches any key.
+Past results describe the past; they are not predictions.
+
+  python3 backtest.py run --strategy ema_9_21 --symbols BTCUSDT,ETHUSDT,SOLUSDT --interval 4h --days 730
+  python3 backtest.py run --all --json        # every strategy in STRATEGIES
+  python3 backtest.py list
+
+Data: data-api.binance.vision (public spot klines, no key). Bybit's API is geo-blocked from the cloud,
+so spot prices stand in for Bybit perps (close but not identical; no funding costs modelled).
+"""
+import argparse, json, math, sys, time, urllib.request
+
+FEE = 0.00055      # taker fee per side (Bybit linear taker 0.055%)
+SLIP = 0.0002      # slippage per side
+INTERVAL_MS = {"1h": 3600_000, "4h": 14_400_000, "1d": 86_400_000}
+
+# Gate a strategy must pass before it is shown to the owner.
+GATE = {"min_trades": 30, "min_avg_r": 0.05, "min_profit_factor": 1.1, "max_drawdown_r": 15.0,
+        "oos_min_avg_r": 0.0}
+
+
+# ---------- data ----------
+def fetch_klines(symbol, interval, days, end_ms=None):
+    """Return [(open_time_ms, o, h, l, c)] oldest first, only closed bars."""
+    step = INTERVAL_MS[interval]
+    end_ms = end_ms or int(time.time() * 1000)
+    start = end_ms - days * 86_400_000
+    out = []
+    while start < end_ms:
+        url = (f"https://data-api.binance.vision/api/v3/klines?symbol={symbol}&interval={interval}"
+               f"&startTime={start}&limit=1000")
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "research-backtest"}), timeout=20) as r:
+            rows = json.load(r)
+        if not rows:
+            break
+        for k in rows:
+            if k[6] < end_ms:  # close time passed => bar closed
+                out.append((k[0], float(k[1]), float(k[2]), float(k[3]), float(k[4])))
+        start = rows[-1][0] + step
+        if len(rows) < 1000:
+            break
+    return out
+
+
+# ---------- indicators ----------
+def ema(vals, n):
+    k, out, e = 2 / (n + 1), [], None
+    for v in vals:
+        e = v if e is None else v * k + e * (1 - k)
+        out.append(e)
+    return out
+
+
+def atr(bars, n=14):
+    out, a, prev = [], None, None
+    for _, o, h, l, c in bars:
+        tr = h - l if prev is None else max(h - l, abs(h - prev), abs(l - prev))
+        a = tr if a is None else (a * (n - 1) + tr) / n
+        out.append(a); prev = c
+    return out
+
+
+def rsi(closes, n=14):
+    out, ag, al = [None], None, None
+    for i in range(1, len(closes)):
+        d = closes[i] - closes[i - 1]
+        g, l = max(d, 0), max(-d, 0)
+        if ag is None:
+            ag, al = g, l
+        else:
+            ag, al = (ag * (n - 1) + g) / n, (al * (n - 1) + l) / n
+        out.append(100 if al == 0 else 100 - 100 / (1 + ag / al))
+    return out
+
+
+# ---------- strategies ----------
+# Each returns per-bar signals: list of dicts or None. A signal is evaluated on bar i's CLOSE and
+# filled at bar i+1's OPEN. Keys: side (+1/-1), stop_dist, target_r, exit_on (callable(i)->bool), max_bars.
+def s_ema_9_21(bars, fast=9, slow=21, trend=200, atr_mult=1.5, target_r=3.0, max_bars=30):
+    """Bybit bot STRATEGY.md: 9/21 EMA cross on 4h, 200 EMA trend filter, 1.5 ATR stop, 3R or cross-back,
+    5-day time stop. Funding filter NOT modelled (no funding history here)."""
+    c = [b[4] for b in bars]
+    f, s, t, a = ema(c, fast), ema(c, slow), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        up = f[i - 1] <= s[i - 1] and f[i] > s[i]
+        dn = f[i - 1] >= s[i - 1] and f[i] < s[i]
+        if up and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars,
+                      "exit_on": lambda j: f[j] < s[j]}
+        elif dn and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars,
+                      "exit_on": lambda j: f[j] > s[j]}
+    return sig
+
+
+def s_donchian_20(bars, n=20, atr_mult=2.0, target_r=3.0, max_bars=60):
+    """Breakout: close above the prior 20-bar high (long) / below the low (short). 2 ATR stop, 3R target."""
+    a = atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(n, 14), len(bars)):
+        hi = max(b[2] for b in bars[i - n:i]); lo = min(b[3] for b in bars[i - n:i])
+        if bars[i][4] > hi:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif bars[i][4] < lo:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_rsi_revert(bars, n=14, lo=30, hi=70, trend=200, atr_mult=1.5, target_r=1.5, max_bars=12):
+    """Mean reversion with the trend: RSI(14) crosses back above 30 while price > 200 EMA (long), mirror for short."""
+    c = [b[4] for b in bars]
+    r, t, a = rsi(c, n), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if r[i - 1] is None:
+            continue
+        if r[i - 1] < lo <= r[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif r[i - 1] > hi >= r[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert}
+
+
+# ---------- simulation ----------
+def simulate(bars, signals, fee=FEE, slip=SLIP):
+    """One position at a time. Stop checked before target inside a bar (conservative).
+    Returns trades: dicts with entry_i, exit_i, side, r (after costs), reason."""
+    trades, i, n = [], 0, len(bars)
+    while i < n - 1:
+        s = signals[i]
+        if not s or s["stop_dist"] <= 0:
+            i += 1; continue
+        side, ei = s["side"], i + 1
+        entry = bars[ei][1]
+        stop = entry - side * s["stop_dist"]
+        target = entry + side * s["target_r"] * s["stop_dist"]
+        exit_px, reason, j = None, None, ei
+        while j < n:
+            _, o, h, l, c = bars[j]
+            if (side == 1 and l <= stop) or (side == -1 and h >= stop):
+                exit_px, reason = stop, "stop"; break
+            if (side == 1 and h >= target) or (side == -1 and l <= target):
+                exit_px, reason = target, "target"; break
+            if s.get("exit_on") and s["exit_on"](j) and j + 1 < n:
+                j += 1; exit_px, reason = bars[j][1], "signal"; break
+            if j - ei + 1 >= s["max_bars"] and j + 1 < n:
+                j += 1; exit_px, reason = bars[j][1], "time"; break
+            j += 1
+        if exit_px is None:
+            break  # still open at the end of data: not counted
+        gross = side * (exit_px - entry)
+        cost = (entry + exit_px) * (fee + slip)
+        trades.append({"entry_i": ei, "exit_i": j, "side": side, "entry": entry, "exit": exit_px,
+                       "r": (gross - cost) / s["stop_dist"], "reason": reason, "t": bars[ei][0]})
+        i = j  # next signal can come from the exit bar on
+    return trades
+
+
+def stats(trades):
+    if not trades:
+        return {"trades": 0, "win_rate": 0.0, "avg_r": 0.0, "total_r": 0.0, "profit_factor": 0.0, "max_drawdown_r": 0.0}
+    rs = [t["r"] for t in trades]
+    wins = [r for r in rs if r > 0]; losses = [-r for r in rs if r <= 0]
+    peak = eq = dd = 0.0
+    for r in rs:
+        eq += r; peak = max(peak, eq); dd = max(dd, peak - eq)
+    pf = (sum(wins) / sum(losses)) if losses and sum(losses) > 0 else (math.inf if wins else 0.0)
+    return {"trades": len(rs), "win_rate": round(len(wins) / len(rs), 3), "avg_r": round(sum(rs) / len(rs), 3),
+            "total_r": round(sum(rs), 2), "profit_factor": round(pf, 2) if pf != math.inf else 99.0,
+            "max_drawdown_r": round(dd, 2)}
+
+
+def gate(all_stats, oos_stats, g=GATE):
+    """Return (passed, reasons_failed)."""
+    why = []
+    if all_stats["trades"] < g["min_trades"]: why.append(f"only {all_stats['trades']} trades (<{g['min_trades']})")
+    if all_stats["avg_r"] < g["min_avg_r"]: why.append(f"avg {all_stats['avg_r']}R after costs (<{g['min_avg_r']})")
+    if all_stats["profit_factor"] < g["min_profit_factor"]: why.append(f"profit factor {all_stats['profit_factor']} (<{g['min_profit_factor']})")
+    if all_stats["max_drawdown_r"] > g["max_drawdown_r"]: why.append(f"drawdown {all_stats['max_drawdown_r']}R (>{g['max_drawdown_r']})")
+    if oos_stats["trades"] and oos_stats["avg_r"] < g["oos_min_avg_r"]: why.append(f"lost money in the newest 30% ({oos_stats['avg_r']}R/trade)")
+    return (not why), why
+
+
+def backtest(name, data_by_symbol):
+    fn = STRATEGIES[name]
+    all_t, oos_t = [], []
+    per = {}
+    for sym, bars in data_by_symbol.items():
+        t = simulate(bars, fn(bars))
+        cut = int(len(bars) * 0.7)
+        per[sym] = stats(t)
+        all_t += t; oos_t += [x for x in t if x["entry_i"] >= cut]
+    all_t.sort(key=lambda x: x["t"]); oos_t.sort(key=lambda x: x["t"])
+    a, o = stats(all_t), stats(oos_t)
+    ok, why = gate(a, o)
+    return {"strategy": name, "doc": (fn.__doc__ or "").strip(), "all": a, "out_of_sample": o, "per_symbol": per,
+            "passed": ok, "failed_because": why}
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list")
+    r = sub.add_parser("run")
+    r.add_argument("--strategy", action="append", default=[])
+    r.add_argument("--all", action="store_true")
+    r.add_argument("--symbols", default="BTCUSDT,ETHUSDT,SOLUSDT")
+    r.add_argument("--interval", default="4h", choices=list(INTERVAL_MS))
+    r.add_argument("--days", type=int, default=730)
+    r.add_argument("--json", action="store_true")
+    a = p.parse_args(argv)
+    if a.cmd == "list":
+        for k, f in STRATEGIES.items():
+            print(f"{k}: {(f.__doc__ or '').strip().splitlines()[0]}")
+        return 0
+    names = list(STRATEGIES) if a.all else (a.strategy or ["ema_9_21"])
+    data = {s: fetch_klines(s, a.interval, a.days) for s in a.symbols.split(",")}
+    res = [backtest(n, data) for n in names]
+    meta = {"interval": a.interval, "days": a.days, "bars": {s: len(b) for s, b in data.items()},
+            "costs": f"{FEE*100:.3f}% fee + {SLIP*100:.2f}% slippage per side", "source": "Binance spot (public)",
+            "gate": GATE, "note": "Past data, not a prediction. Research only."}
+    if a.json:
+        print(json.dumps({"meta": meta, "results": res}, indent=1)); return 0
+    print(f"{a.interval} bars, {a.days} days, {meta['costs']}. Past data, not a prediction.")
+    for x in res:
+        s, o = x["all"], x["out_of_sample"]
+        tag = "PASS" if x["passed"] else "FAIL"
+        print(f"[{tag}] {x['strategy']}: {s['trades']} trades, win {s['win_rate']*100:.0f}%, avg {s['avg_r']}R, "
+              f"total {s['total_r']}R, PF {s['profit_factor']}, max DD {s['max_drawdown_r']}R | newest 30%: "
+              f"{o['trades']} trades, avg {o['avg_r']}R")
+        for w in x["failed_because"]:
+            print(f"    - {w}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

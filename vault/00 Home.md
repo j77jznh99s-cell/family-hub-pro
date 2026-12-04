@@ -40,6 +40,7 @@ Open this folder in Obsidian as a vault to browse it with links and graph view.
 - [[Team Roster]]: agent job titles, what each one reads, writes and owns
 - [[How Agents Work]]: the orchestration and memory protocol
 - [[Hourly Workflow]]: the hourly Routine's standing rule
+- [[Trading Research Review]]: the daily trading review; results in [[Trading Review]] (every strategy backtested before it's shown)
 - [[Environment Setup]]: tools, installs and known limits of the cloud sandbox
 
 ## Templates

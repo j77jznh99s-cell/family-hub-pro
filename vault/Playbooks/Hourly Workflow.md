@@ -66,5 +66,6 @@ When fewer than **3** unblocked items remain in [[Work Queue]], one run may star
 ## Morning summary (about 7:45 am Eastern)
 The morning run reads the run log in [[Work Queue]] and [[Session Log]] since the last summary, then:
 1. Writes [[Morning Summary]] (newest at the top): **Done overnight** · **New projects waiting for your OK** · **Needs you: costs money** · **Needs you** (decisions, blocked items) · **Next up**.
-2. Sends one short push notification (under 200 characters) that points to the summary.
-3. Pushes to `main`.
+2. Adds one line from the top entry of [[Trading Review]] (made at ~7:10 by [[Trading Research Review]]): the bot rule's PASS/FAIL and any idea that passed.
+3. Sends one short push notification (under 200 characters) that points to the summary.
+4. Pushes to `main`.

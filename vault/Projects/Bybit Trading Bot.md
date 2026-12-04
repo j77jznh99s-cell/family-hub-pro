@@ -78,3 +78,8 @@ memory (`memory/decision.json`, `learnings.md`, `trades.jsonl`) and audit logs b
 - [x] (app-engineer, 2026-12-04, `8a85c65`) Audit #9: a halt-file permission error counts as "not halted"; make it fail closed
 - Note: new gate limits are estimates: max stop distance 10% of mark, 1% risk +5% tolerance. Revisit with real ATR data.
 - [ ] (owner) After #5: rename the scripts' key to `BYBIT_READ_API_KEY`/`BYBIT_READ_API_SECRET` (read-only key), remove `BYBIT_API_*` from the cron and Telegram environment, set `RISK_GATE_START_CMD=/opt/risk-gate/bin/start-gate.sh`, then test `/close` once on testnet. Note: on mainnet `/close` refuses to run until the hardened setup is in place.
+
+## Tasks added 2026-12-04 (daily backtest review)
+- [ ] (owner) Decide what to do about `ema_9_21` failing the backtest (−25R over 2 years, see [[Trading Review]]). Nothing was changed.
+- [ ] (trading research run) Re-test `rsi_revert` on a longer history before calling it anything (only 28 trades so far).
+- [ ] (app-engineer) Optional: add funding history to the backtester so the bot's funding filter is modelled.

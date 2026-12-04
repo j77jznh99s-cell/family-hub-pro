@@ -1,6 +1,14 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Daily trading research review + backtest gate
+- Owner asked: run the finance stack inside the existing workflow, daily reviews, backtest every strategy before showing it.
+- New environment "family-hub-pro (market data)" (allows api.bybit.com, data-api.binance.vision, api.exchange.coinbase.com). Bybit is geo-blocked from the cloud, so Binance spot bars are used.
+- New `finance-research-stack/scripts/backtest.py` (stdlib, 8 unit tests pass) with 3 strategies and a pass/fail gate.
+- New playbook [[Trading Research Review]], new note [[Trading Review]]; morning summary now adds its line.
+- First result: the bot's live `ema_9_21` rule FAILS (−25R over 2 years, 322 trades). Nothing passed, nothing shown. STRATEGY.md untouched.
+- Daily task at ~7:10 ET in its own worker session.
+
 ## 2026-12-04: Installed finance research stack (Qlib, TradingAgents, OpenBB)
 **Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** none
 
