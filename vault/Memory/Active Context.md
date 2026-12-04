@@ -8,6 +8,7 @@ updated: 2026-12-04
 
 ## Current focus
 **2026-12-04:** reviewed 3 repos from a reel, see [[Repo Reviews]]. Recommended: install Handy (free offline dictation) on the PC.
+Same day: installed 27 new project skills from a second reel (video: ffmpeg-skill, hyperframes; marketing: ig-*, seo-*; security-audit; line-art-animation). See [[Repo Reviews]].
 
 **Newest (2026-11-09): [[Game Asset Store]]**: sell original game assets. Research picked Roblox Luau kits; the first kit is built and waiting on the owner's Studio test.
 

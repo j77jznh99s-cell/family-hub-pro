@@ -39,3 +39,23 @@ Numbers were read off the GitHub pages on 2026-12-04, not taken from the video.
 - No consent or misuse statement in the README. Cloning someone's face or voice needs their permission.
 - He already has Higgsfield (AI Influencer, avatars) for this job with no hardware. Revisit only if he
   gets an NVIDIA PC and wants unlimited avatar video.
+
+## 2026-12-04: "Top 10 repos" reel (charlieautomates), installed as project skills
+
+All 10 repos exist (shallow-cloned and read on 2026-12-04). Installed skills live in `.claude/skills/`
+on `main`, so every new session in this repo can use them. Each folder keeps its upstream LICENSE.
+
+| # | Repo | License | Verdict | What was installed / why not |
+| --- | --- | --- | --- | --- |
+| 1 | `cloudflare/security-audit-skill` | MIT | **Installed** `security-audit` | Security review for Clip Studio, Bybit bot, Family Hub |
+| 2 | `pingdotgg/t3code` | MIT | Skip | An app to drive Claude Code from any device; the Claude app + Remote Control already does this |
+| 3 | `heygen-com/hyperframes` | Apache-2.0 | **Installed** `hyperframes`, `hyperframes-cli` | HTML-to-video (explainers, captions, title cards). CLI runs via `npx hyperframes` (v0.10.11 tested) |
+| 4 | `AgriciDaniel/claude-seo` | MIT | **Installed 9 of 29** (`seo`, `seo-audit`, `seo-page`, `seo-technical`, `seo-content`, `seo-schema`, `seo-shopify`, `seo-geo`, `seo-plan`) | For Gumroad/Shopify/Asset Store pages. Paid-API extensions (Ahrefs, DataForSEO...) left out |
+| 5 | `vercel-labs/agent-browser` | Apache-2.0 | Skip | Browser CLI for agents; cloud sessions already have Playwright + Chromium |
+| 6 | `elementalsouls/Claude-BugHunter` | MIT | Skip | Offensive bug-bounty kit (85 skills); no project needs it, and it's only for programs you're authorized to test |
+| 7 | `kajisho5/ffmpeg-skill` | MIT | **Installed** `ffmpeg-skill` (scripts + references) | Local video editing, captions, reframes, loudness. Probe + cut tested OK. Fits Clip Studio |
+| 8 | `Jakeschincariol/instagram-agent-skill` | MIT | **Installed** 13 `ig-*` skills | Reels, captions, carousels, DMs, planning. Writing help only; it doesn't post |
+| 9 | `mromidev/claude-animated-shorts` | MIT | Skip | One person's workflow for one video; its 36 MB "references" are frames from someone else's channel (copyright + originality rule) |
+| 10 | `JDhruv14/line-art-animation` | MIT | **Installed** `line-art-animation` (lib, examples, scripts) | Ink-line SVG animations; TypeScript build checked OK |
+
+Not verified: hyperframes rendering a full video, SEO skills against a live site, IG skills' output quality.

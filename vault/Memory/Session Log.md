@@ -1,6 +1,22 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Installed 7 repos from a "top 10" reel as project skills
+**Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** none
+
+**Owner asked**
+- "Try these next and install" (10 GitHub repos from a reel).
+
+**What was done**
+- Cloned + read all 10. Installed into `.claude/skills/`: security-audit, ffmpeg-skill, hyperframes (+cli), 9 claude-seo skills, 13 ig-* skills, line-art-animation. Skipped t3code, agent-browser, Claude-BugHunter, claude-animated-shorts (reasons in [[Repo Reviews]]).
+- Tested: ffmpeg-skill probe + cut, `npx hyperframes` 0.10.11, line-art `tsc` passes.
+
+**Not verified**
+- Full hyperframes render; SEO/IG skill output quality.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: Repo review from a reel (Handy, OmniVoice, HeyGem.ai)
 **Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** web-fetch
 
