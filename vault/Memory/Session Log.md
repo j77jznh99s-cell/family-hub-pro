@@ -1,6 +1,21 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-04: Tried 4 web-effect repos, published a demo, saved web-effects-kit
+**Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** none
+
+**Owner asked**
+- Try and install react-three-fiber, liquid-glass-js, shadergradient, liquid-logo (from a reel).
+
+**What was done**
+- Built one Vite page that runs all four, fixed 2 bugs (three version clash; glass vs WebGL canvases), published it as the "Four Web Effects" artifact, and saved the code as the `web-effects-kit` skill. Details in [[Repo Reviews]].
+
+**Not verified**
+- Not tested on a real iPhone.
+
+**Next:** see [[Active Context]].
+
+---
 ## 2026-12-04: Installed 7 repos from a "top 10" reel as project skills
 **Device:** phone · **Branch:** `claude/beautiful-davinci-jlsn5m` + `main` · **Agents used:** none
 

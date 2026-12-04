@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Web Effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a studio test reel, confident and quiet
+   IDEA: a strip of four film frames, one effect per frame
+   PICTURE: each frame is the live effect itself, full width
+   COLOUR and TYPE: near-black ground, effects bring the colour; Figtree 800 + 400
+   LAYOUT: stacked frames, caption under each with library, license, install line */
+:root{color-scheme:dark;--bg:#0b0b0f;--ink:#f2f2f5;--mute:#a3a3b2;--line:#24242e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(24px,3.4vw,32px)}
+.frame{position:relative;height:min(78vh,620px);overflow:hidden;border-bottom:1px solid var(--line)}
+.frame>canvas,.frame .fill{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+.over{position:absolute;left:max(5vw,16px);bottom:28px;right:16px;pointer-events:none}
+.over p{margin:.4em 0 0;color:#fff;opacity:.85;max-width:34ch;font-size:17px}
+.cap{padding:20px max(5vw,16px) 34px;max-width:1240px}
+.cap p{margin:.5em 0;color:var(--mute);max-width:68ch}
+code{font-size:14px;background:#17171f;border:1px solid var(--line);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;color:var(--ink)}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin-right:12px}
+#glass{background:radial-gradient(circle at 20% 30%,#ff5f6d 0,transparent 45%),radial-gradient(circle at 80% 20%,#ffc371 0,transparent 40%),radial-gradient(circle at 60% 80%,#4facfe 0,transparent 45%),linear-gradient(135deg,#1d1b3a,#0f3b46);display:grid;place-items:center}
+#glass .stripes{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 2px,transparent 2px 38px)}
+#glass .word{position:absolute;top:12%;font-weight:800;font-size:clamp(60px,16vw,180px);color:rgba(255,255,255,.9);letter-spacing:-.03em}
+#glassRow{position:relative;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.hint{position:absolute;top:14px;right:16px;font-size:13px;color:#fff;opacity:.7}
+footer{padding:30px max(5vw,16px) 50px;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){.hint::after{content:" (motion reduced)"}}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:24px">Loading four live effects…</p></div>
+<link rel="stylesheet" href="./vendor/glass.css">
+<script src="./vendor/html2canvas.min.js"></script>
+<script src="./vendor/container.js"></script>
+<script src="./vendor/button.js"></script>
+<script>window.GlassButton = Button</script>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
