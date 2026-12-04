@@ -21,9 +21,10 @@ function credentials(): { key: string; secret: string } {
   const secret = process.env.BYBIT_API_SECRET;
   if (!key || !secret) {
     throw new Error(
-      "BYBIT_API_KEY and BYBIT_API_SECRET must be set in the risk-gate's own " +
-        "environment (in ~/.codex/config.toml's [mcp_servers.risk-gate] env " +
-        "block). The gate refuses to start without them."
+      "BYBIT_API_KEY and BYBIT_API_SECRET (the trading key) must be set in the " +
+        "risk-gate's own environment: /etc/risk-gate/credentials.env after the " +
+        "hardened install (read by bin/start-gate.sh), or the [mcp_servers.risk-gate] " +
+        "env block for a testnet first look. No other process should hold this key."
     );
   }
   return { key, secret };

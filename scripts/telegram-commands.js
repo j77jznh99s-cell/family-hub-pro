@@ -3,23 +3,24 @@
 // under systemd/pm2/tmux — it is NOT a cron job) that long-polls Telegram
 // for /status, /halt, /resume, /close <symbol>, and /why commands.
 //
-// /close spawns the risk-gate MCP server as a subprocess and calls its
-// close_position tool over stdio, exactly like Codex would. This keeps
-// trading credentials confined to the risk gate: this script never talks
-// to Bybit's private write endpoints directly, and only needs a read-only
-// key for reporting on /status.
+// /close starts the risk-gate MCP server as a subprocess and calls its
+// close_position tool over stdio, exactly like Codex would, so the close goes
+// through the gate's kill-switch check and is written to the gate's audit
+// log. After the hardened install (README 2b) the gate is started with
+// `sudo -n -u riskgate start-gate.sh` (RISK_GATE_START_CMD), and reads the
+// trading key from /etc/risk-gate/credentials.env itself: this process never
+// holds the trading key. The gate gets an explicit allow-listed environment
+// (scripts/lib/gate-launch.js), never this process's env, so the Telegram
+// token and the read-only key don't leak into it. /status uses a separate
+// READ-ONLY key (BYBIT_READ_API_KEY/SECRET) and never writes to Bybit.
 import fs from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { getClosedPnlToday, getEquityUsdt, getOpenPositions } from "./lib/bybit.js";
+import { gateLaunch } from "./lib/gate-launch.js";
+import { haltState } from "./lib/halt.js";
 import { getUpdates, isAuthorizedChat, sendMessage } from "./lib/telegram.js";
-import {
-  DECISION_FILE,
-  HALT_FILE,
-  RISK_GATE_ENTRY,
-  STATE_DIR,
-  TELEGRAM_OFFSET_FILE,
-} from "./lib/paths.js";
+import { DECISION_FILE, HALT_FILE, STATE_DIR, TELEGRAM_OFFSET_FILE } from "./lib/paths.js";
 
 function loadOffset() {
   try {
@@ -35,10 +36,15 @@ function saveOffset(offset) {
 }
 
 async function callGate(tool, args) {
+  // Throws (so /close replies "Command failed: ...") on bad config or on
+  // mainnet without the hardened launcher.
+  const launch = gateLaunch(process.env);
+  for (const w of launch.warnings) console.warn(`WARNING: ${w}`);
   const transport = new StdioClientTransport({
-    command: "node",
-    args: [RISK_GATE_ENTRY],
-    env: process.env,
+    command: launch.command,
+    args: launch.args,
+    env: launch.env,
+    stderr: "inherit",
   });
   const client = new Client({ name: "telegram-commands", version: "1.0.0" });
   await client.connect(transport);
@@ -56,7 +62,7 @@ async function handleStatus() {
     getClosedPnlToday(),
   ]);
   const decision = JSON.parse(fs.readFileSync(DECISION_FILE, "utf8"));
-  const halted = fs.existsSync(HALT_FILE);
+  const halt = haltState(HALT_FILE);
 
   const positionLines = positions.length
     ? positions
@@ -68,7 +74,7 @@ async function handleStatus() {
     : "  none";
 
   return [
-    `Trading: ${halted ? "HALTED" : "active"}`,
+    `Trading: ${halt.error ? `HALTED (${halt.error})` : halt.halted ? "HALTED" : "active"}`,
     `Equity: ${equity} USDT`,
     `Realized PnL today: ${dailyPnl} USDT`,
     `Open positions:\n${positionLines}`,
@@ -82,12 +88,15 @@ async function handleHalt() {
 }
 
 async function handleResume() {
-  if (fs.existsSync(HALT_FILE)) fs.rmSync(HALT_FILE);
+  fs.rmSync(HALT_FILE, { force: true }); // force ignores only "missing"; other errors throw
+  const halt = haltState(HALT_FILE);
+  if (halt.halted) return `Still halted: ${halt.error ?? `${HALT_FILE} still exists`}`;
   return "Trading resumed.";
 }
 
 async function handleClose(symbol) {
   if (!symbol) return "Usage: /close SYMBOL (e.g. /close BTCUSDT)";
+  console.log(`[${new Date().toISOString()}] /close ${symbol} requested via Telegram; calling the gate`);
   const result = await callGate("close_position", { symbol });
   const text = result.content?.map((c) => c.text).join(" ") ?? JSON.stringify(result);
   return `close_position(${symbol}): ${text}`;
@@ -144,6 +153,13 @@ async function pollOnce(offset) {
 
 async function main() {
   let offset = loadOffset();
+  try {
+    const launch = gateLaunch(process.env);
+    console.log(`/close will start the risk gate in ${launch.mode} mode`);
+    for (const w of launch.warnings) console.warn(`WARNING: ${w}`);
+  } catch (err) {
+    console.warn(`WARNING: /close is unavailable: ${err.message}`);
+  }
   console.log("telegram-commands listening (Ctrl+C to stop)...");
   // eslint-disable-next-line no-constant-condition
   while (true) {

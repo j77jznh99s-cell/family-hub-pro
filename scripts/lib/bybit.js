@@ -9,13 +9,21 @@ function baseUrl() {
     : "https://api.bybit.com";
 }
 
-function credentials() {
-  const key = process.env.BYBIT_API_KEY;
-  const secret = process.env.BYBIT_API_SECRET;
+/**
+ * scripts/ use a READ-ONLY key under their own names (audit finding 5). The
+ * trading key (BYBIT_API_KEY/SECRET) belongs to the risk gate alone and is
+ * never read here, so a read-only setup can't be confused with it.
+ */
+export const READ_KEY_ENV = "BYBIT_READ_API_KEY";
+export const READ_SECRET_ENV = "BYBIT_READ_API_SECRET";
+
+export function readCredentials(env = process.env) {
+  const key = env[READ_KEY_ENV];
+  const secret = env[READ_SECRET_ENV];
   if (!key || !secret) {
     throw new Error(
-      "BYBIT_API_KEY and BYBIT_API_SECRET must be set in this script's environment. " +
-        "Use a read-only key here; only the risk gate needs trading permission."
+      `${READ_KEY_ENV} and ${READ_SECRET_ENV} must be set in this script's environment ` +
+        "(a READ-ONLY Bybit key). Only the risk gate holds the trading key."
     );
   }
   return { key, secret };
@@ -26,7 +34,7 @@ function sign(secret, payload) {
 }
 
 async function signedGet(endpoint, params = {}) {
-  const { key, secret } = credentials();
+  const { key, secret } = readCredentials();
   const timestamp = Date.now().toString();
   const cleaned = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== undefined && v !== null)

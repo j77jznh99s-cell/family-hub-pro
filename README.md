@@ -153,10 +153,15 @@ real machine**; run the checks at the end.
    ```
    Delete any `BYBIT_API_KEY`/`BYBIT_API_SECRET` from `config.toml`, and do
    not list `/var/lib/risk-gate` or `/etc/risk-gate` as extra writable roots.
-7. **Scripts use the same state paths.** In the environment of cron and
-   `telegram-commands.js` set `RISK_GATE_HALT_FILE` and `RISK_GATE_AUDIT_LOG`
-   to the values from step 4 (see `.env.example`), so `/halt` and `/resume`
-   act on the file the gate checks.
+7. **Scripts use the same state paths, a read-only key, and the same gate
+   launcher.** In the environment of cron and `telegram-commands.js` set
+   `RISK_GATE_HALT_FILE` and `RISK_GATE_AUDIT_LOG` to the values from step 4,
+   so `/halt` and `/resume` act on the file the gate checks; the read-only key
+   as `BYBIT_READ_API_KEY`/`BYBIT_READ_API_SECRET`; and
+   `RISK_GATE_START_CMD=/opt/risk-gate/bin/start-gate.sh` so Telegram `/close`
+   starts the gate through the step 5 sudo rule (see `.env.example`). Remove
+   `BYBIT_API_KEY`/`BYBIT_API_SECRET` from that environment: the trading key
+   lives only in `credentials.env`.
 8. **Run the cycle through the wrapper.** `crontab.txt` runs
    `scripts/run-cycle.sh` under `flock -n`. The wrapper starts Codex with
    `--sandbox workspace-write`, network off and `memory/` as its only writable
@@ -174,10 +179,16 @@ real machine**; run the checks at the end.
     * The risk-gate MCP tools still work from that session (Codex starts MCP
       servers outside the sandbox; confirm this for your Codex version).
 
-Known gap: Telegram `/close` starts the gate as your own user, which can't
-read `credentials.env`, so `/close` won't work in this layout until the
-`/close` path is reworked (audit finding 5). Use `close_position` from a
-Codex session, or the Bybit app, meanwhile.
+Telegram `/close` (audit finding 5): with `RISK_GATE_START_CMD` set,
+`telegram-commands.js` starts the gate as `sudo -n -u riskgate
+/opt/risk-gate/bin/start-gate.sh`, exactly like Codex, and calls its
+`close_position` tool. The close goes through the gate's kill-switch check and
+its audit log, and the gate gets only `PATH` from the Telegram process (never
+the Telegram token or the read-only key). Without `RISK_GATE_START_CMD`,
+`/close` falls back to the in-folder gate with a warning, on testnet only.
+Check it once on testnet: open a tiny position, send `/close SYMBOL`, and
+confirm the position is closed and the audit log has its `close_position`
+entries.
 
 ## 3. Configure Codex
 
@@ -222,10 +233,11 @@ servers connect at session start.
    risk-gate's `env` block above (testnet first look), and in
    `/etc/risk-gate/credentials.env` after the hardened install (2b), never
    in `config.toml` from then on.
-4. Optionally create a **second**, read-only key for
-   `scripts/position-check.js`, `scripts/funding-check.js`, and
-   `telegram-commands.js`'s `/status` — see `.env.example`. This keeps the
-   only trading-permission credential confined to the risk gate.
+4. Create a **second**, read-only key for `scripts/position-check.js`,
+   `scripts/funding-check.js`, and `telegram-commands.js`'s `/status`, and
+   set it as `BYBIT_READ_API_KEY` / `BYBIT_READ_API_SECRET` — see
+   `.env.example`. The scripts never read `BYBIT_API_KEY`/`BYBIT_API_SECRET`,
+   so the only trading-permission credential stays confined to the risk gate.
 
 A mainnet key never authenticates against `https://api-testnet.bybit.com`,
 so there is no risk of accidentally trading real funds while
@@ -274,6 +286,11 @@ rm "$RISK_GATE_HALT_FILE"      # resume
 
 `RISK_GATE_HALT_FILE` is `/var/lib/risk-gate/HALT_TRADING` after the hardened
 install; before it, the file is `HALT_TRADING` in the bot folder.
+
+The check fails **closed**: only "no such file" means not halted. If the
+file's status can't be read (permission denied, a path component that isn't
+a directory, an I/O error), the gate treats trading as halted and logs why;
+`/status` shows `HALTED (cannot check ...)`.
 
 The risk gate checks for this file on **every** tool call — `place_order`,
 `close_position`, `set_leverage`, and `cancel_order` all refuse while it
@@ -354,6 +371,11 @@ Do not switch `BYBIT_TESTNET` to `false` until every item is true:
 - [ ] Daily loss limits still permit risk-reducing closures.
 - [ ] Attached stop loss and take profit orders appear correctly on Bybit.
 - [ ] Telegram `/halt`, `/resume`, `/status`, `/close`, `/why` all work.
+- [ ] `/close` has been tested once on testnet with `RISK_GATE_START_CMD`
+      set (hardened launcher): the position closed, the audit log shows the
+      `close_position` entries, and the Telegram process's environment holds
+      no `BYBIT_API_KEY`/`BYBIT_API_SECRET` (only the read-only
+      `BYBIT_READ_API_*` key).
 - [ ] The mainnet key has trading permission only — no withdrawal access.
 - [ ] An IP allowlist is enabled on the mainnet key.
 - [ ] Credentials never sit in a file inside this project or in
