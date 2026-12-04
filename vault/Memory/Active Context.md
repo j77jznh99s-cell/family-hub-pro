@@ -7,7 +7,7 @@ updated: 2026-12-04
 > Rewrite this note at the end of every session so it's true *now*. Keep it short.
 
 ## Current focus
-**2026-12-04 (latest):** 58 project skills installed and the first ones put to work on [[Game Asset Store]]: landing page artifact, [[Game Asset Store - Launch Kit]] (reels, captions, carousel), a 17 s promo MP4. All wait on the owner's Studio test of the kit. [[Bybit Trading Bot - Security Audit]] found 2 high issues; fixes #1, #3, #4, #5, #9 are done and pushed (gate 145/145, scripts 62/62); **owner to do the machine setup in the bot README section 2b, switch scripts to a read-only key, and test `/close` on testnet** before the next live run. Owner to send Threads video screenshots.
+**2026-12-04 (latest):** 58 project skills installed and the first ones put to work on [[Game Asset Store]]: landing page artifact, [[Game Asset Store - Launch Kit]] (reels, captions, carousel), a 17 s promo MP4. All wait on the owner's Studio test of the kit. [[Bybit Trading Bot - Security Audit]] found 2 high issues; fixes #1, #3, #4, #5, #9 are done and pushed (gate 145/145, scripts 62/62); **owner to do the machine setup in the bot README section 2b, switch scripts to a read-only key, and test `/close` on testnet** before the next live run. Owner to send Threads video screenshots. New `finance-research-stack` skill (OpenBB, Qlib, TradingAgents): data only works on the PC.
 
 **2026-12-04:** reviewed 3 repos from a reel, see [[Repo Reviews]]. Recommended: install Handy (free offline dictation) on the PC.
 Same day: installed 27 new project skills from a second reel (video: ffmpeg-skill, hyperframes; marketing: ig-*, seo-*; security-audit; line-art-animation). See [[Repo Reviews]].
