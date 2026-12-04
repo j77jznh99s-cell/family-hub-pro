@@ -15,7 +15,7 @@
   "13": "Gumroad Digital Products",
   "14": "ref_path",
   "15": "Clip Studio",
-  "16": "pipeline.js",
+  "16": "local.js",
   "17": "Session Log.md",
   "18": "1. Pre-launch checklist",
   "19": "5. Week 1–8 live-ops calendar",
@@ -93,7 +93,7 @@
   "91": "Findings (ranked)",
   "92": "server.js",
   "93": "captions.test.js",
-  "94": "segmenter.js",
+  "94": "Claude Code Add-ons",
   "95": "config.js",
-  "96": "Game Asset Store.md"
+  "96": "Video Analyst Runs.md"
 }
