@@ -1,5 +1,5 @@
 {
-  "0": "00 Home.md",
+  "0": "Morning Summary.md",
   "1": "main",
   "2": "services/billing.js",
   "3": "knowledgeGraph.test.js",
@@ -74,7 +74,7 @@
   "72": "ffmpeg.js",
   "73": "Demand brief (2026-11-09)",
   "74": "Crypto Signals (momentum checkpoint system)",
-  "75": "express-rate-limit",
+  "75": "Trading Research Review (daily, its own section)",
   "76": "Level Designer Agent Personality",
   "77": "Narrative Designer Agent Personality",
   "78": "Roblox Avatar Creator Agent Personality",
@@ -93,7 +93,10 @@
   "91": "Findings (ranked)",
   "92": "server.js",
   "93": "captions.test.js",
-  "94": "Claude Code Add-ons",
+  "94": "bullmq",
   "95": "config.js",
-  "96": "Video Analyst Runs.md"
+  "96": "Video Analyst Runs.md",
+  "97": "stripe",
+  "98": "Team Roster",
+  "99": "Family Hub"
 }
