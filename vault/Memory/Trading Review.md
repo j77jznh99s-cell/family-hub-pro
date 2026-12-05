@@ -1,10 +1,23 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Trading Review (daily, newest first)
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-05
+**Market (Binance spot, last close; inference marked):** all three are in a hard downtrend, far below the 50 and 200 EMA on 4h and 1d.
+- BTC 42.9k (1d: 50EMA 66.5k, 200EMA 71.5k, RSI 11, ATR 8.9%), recent low 42.0k, 20-bar high 65.7k.
+- ETH 1,367 (1d: 50EMA 1,930, 200EMA 2,123, RSI 16, ATR 7.7%), recent low 1,300.
+- SOL 56.0 (1d: 50EMA 81.1, 200EMA 88.2, RSI 20, ATR 9.1%), recent low 52.0.
+- Risk (inference): RSI is deeply oversold and ATR is 5-9%, so sharp bounces and wide stops are likely; the 200-EMA-filtered rules mostly stay out or only short.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL.** 320 trades, avg -0.09R, PF 0.86, max DD 52.9R, newest 30% -0.20R/trade. Only SOL is slightly positive (+0.03R).
+
+**Ideas that passed:** none. No new idea tried today (0 parameter sets).
+**Tested, not shown:** `donchian_20` FAIL (avg +0.045R, PF 1.06, DD 42.6R; newest 30% +0.21R). `rsi_revert` FAIL (only 28 trades; PF 2.74, DD 2.2R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. Nothing in `STRATEGY.md` changed.
 
 ## 2026-12-04 (first run, by hand)
 **Backtest:** BTC/ETH/SOL, 4h, last 730 days, 0.055% fee + 0.02% slippage per side, Binance spot data.
