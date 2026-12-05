@@ -8,6 +8,31 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-05
+
+**Done overnight/today**
+- New daily trading research review set up (~7:10 ET, own worker session): every strategy idea is now backtested before being shown to you, using Binance spot data (Bybit itself is geo-blocked from the cloud). New `backtest.py` (8 unit tests pass), [[Trading Research Review]] playbook, [[Trading Review]] log.
+- **First result (2026-12-04) and today's (2026-12-05) both say the same thing: the Bybit bot's own live rule `ema_9_21` FAILS its backtest** — about −25R over 2 years, 320+ trades, worse in the most recent 30%. Only SOL alone was marginally positive. No new idea passed the gate either day (`donchian_20` and `rsi_revert` also failed or had too few trades to trust). `STRATEGY.md` was left untouched — nothing changed without you.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- **Decide what to do about the bot's live rule failing its own backtest two days running** — see [[Trading Review]] for the numbers. Nothing has been changed in `STRATEGY.md` pending your call.
+- Check the trading key isn't given to the `bybit-official-trading-server` MCP and pin its version (Bybit audit #2, still open).
+- Bybit hardened-install machine steps (README §2b), read-only key for scripts, test `/close` on testnet.
+- Game Asset Store: Studio-test the Daily Streaks Kit, then approve launch copy.
+- Try the "Four Web Effects" demo / `web-effects-kit` on your iPhone.
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow automatically. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-04
 
 **Done overnight/today**
