@@ -8,6 +8,27 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-06
+
+**Done overnight/today**
+- Daily trading research review ran again automatically: the bot's `ema_9_21` rule still FAILS its backtest (unchanged, −0.10R/trade over 2 years). No new idea passed the gate. `STRATEGY.md` untouched. Full numbers in [[Trading Review]].
+- No other new commits from any session.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Still waiting on your call on the bot's rule failing its backtest two days running now (see yesterday's summary / [[Trading Review]]).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow automatically. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-05
 
 **Done overnight/today**
