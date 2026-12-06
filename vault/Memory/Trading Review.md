@@ -1,10 +1,23 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Trading Review (daily, newest first)
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-06
+**Market (Binance spot, last close; inference marked):** still a downtrend, with a small bounce off the lows; all three are well below the 50 and 200 EMA on 4h and 1d.
+- BTC 45.1k (1d: 50EMA 65.7k, 200EMA 71.2k, RSI 18, ATR 8.6%), low 40.8k, 20-bar high 65.4k.
+- ETH 1,407 (1d: 50EMA 1,908, 200EMA 2,119, RSI 25, ATR 8.2%), low 1,243.
+- SOL 60.3 (1d: 50EMA 80.3, 200EMA 87.8, RSI 29, ATR 8.8%), low 52.0.
+- Risk (inference): oversold bounces can be sharp and ATR is 5-9%, so stops are wide; the EMA rule stays against the main trend.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 319 trades, avg -0.10R, PF 0.85, max DD 52.9R, newest 30% -0.20R/trade.
+
+**Ideas that passed:** none. No new idea tried today (0 parameter sets).
+**Tested, not shown:** `donchian_20` FAIL (avg +0.045R, PF 1.06, DD 42.6R). `rsi_revert` FAIL (only 28 trades; PF 2.74, DD 2.2R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-05
 **Market (Binance spot, last close; inference marked):** all three are in a hard downtrend, far below the 50 and 200 EMA on 4h and 1d.
