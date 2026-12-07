@@ -1,10 +1,23 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Trading Review (daily, newest first)
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-07
+**Market (Binance spot, last close; inference marked):** bouncing from the lows but still in a downtrend: below the 50 and 200 EMA on 4h and 1d.
+- BTC 47.3k (1d: 50EMA 65.0k, 200EMA 70.9k, RSI 25; 4h RSI 44, ATR 3.8%), low 40.8k, 20-bar high 65.0k.
+- ETH 1,472 (1d: 50EMA 1,892, 200EMA 2,106, RSI 32; 4h RSI 49), low 1,243.
+- SOL 61.8 (1d: 50EMA 79.6, 200EMA 87.3, RSI 33; 4h RSI 48), low 52.0.
+- Risk (inference): a relief bounce can fail at the 4h 50 EMA; the bot's trend filter keeps it short-only or flat until price reclaims the 200 EMA.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 319 trades, avg -0.10R, PF 0.85, max DD 52.9R, newest 30% -0.24R/trade.
+
+**Ideas that passed:** none. No new idea tried today (0 parameter sets).
+**Tested, not shown:** `donchian_20` FAIL (avg +0.045R, PF 1.06, DD 42.6R). `rsi_revert` FAIL (29 trades, just under 30; PF 2.44, DD 2.2R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-06
 **Market (Binance spot, last close; inference marked):** still a downtrend, with a small bounce off the lows; all three are well below the 50 and 200 EMA on 4h and 1d.
