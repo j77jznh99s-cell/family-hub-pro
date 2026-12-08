@@ -1,17 +1,17 @@
 # Graph Report - family-hub-pro  (2026-12-07)
 
 ## Corpus Check
-- 112 files · ~153,433 words
+- 112 files · ~153,735 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .toml 1)
 
 ## Summary
-- 1351 nodes · 1707 edges · 99 communities (91 shown, 8 thin omitted)
+- 1353 nodes · 1709 edges · 100 communities (90 shown, 10 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 71 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `58eb46a5`
+- Built from commit: `44250e71`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -113,10 +113,11 @@
 - config.js
 - Trading Review (daily, newest first)
 - Team Roster
-- Family Hub
+- Video Analyst Runs.md
+- Session Log Entry.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `Morning Summary` - 72 edges
+1. `Morning Summary` - 73 edges
 2. `Session Log` - 39 edges
 3. `Sproutling Isles: Launch & Live Ops` - 14 edges
 4. `Sproutling Isles: Art Brief` - 14 edges
@@ -142,11 +143,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (99 total, 8 thin omitted)
-
-### Community 0 - "Active Context.md"
-Cohesion: 0.20
-Nodes (3): 2026-09-27: Import failed — https://youtu.be/FwOTs4UxQS4, Video Analyst Runs, YYYY-MM-DD: short title
+## Communities (100 total, 10 thin omitted)
 
 ### Community 1 - "main"
 Cohesion: 0.05
@@ -170,7 +167,7 @@ Nodes (19): addCredits(), createJob(), failStaleProcessingJobs(), fs, getClip(),
 
 ### Community 6 - "Morning Summary"
 Cohesion: 0.03
-Nodes (72): 2026-09-26 (first morning summary), 2026-09-27, 2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-03 (+64 more)
+Nodes (73): 2026-09-26 (first morning summary), 2026-09-27, 2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-03 (+65 more)
 
 ### Community 7 - "sqlite.js"
 Cohesion: 0.12
@@ -393,11 +390,11 @@ Cohesion: 0.50
 Nodes (3): Every task, Standards, You own
 
 ### Community 63 - "Owner Profile"
-Cohesion: 0.40
+Cohesion: 0.50
 Nodes (4): Communication preferences, Goals, How they work, Owner Profile
 
 ### Community 64 - "Environment Setup"
-Cohesion: 0.40
+Cohesion: 0.50
 Nodes (4): Cloud sandbox (Claude Code on the web), Environment Setup, Owner's laptop, Phone
 
 ### Community 65 - "Clip Studio"
@@ -509,26 +506,26 @@ Cohesion: 0.38
 Nodes (5): buildSrt(), formatSrtTimestamp(), assert, { test }, transcript
 
 ### Community 96 - "Trading Review (daily, newest first)"
-Cohesion: 0.50
-Nodes (4): 2026-12-04 (first run, by hand), 2026-12-05, 2026-12-06, Trading Review (daily, newest first)
+Cohesion: 0.40
+Nodes (5): 2026-12-04 (first run, by hand), 2026-12-05, 2026-12-06, 2026-12-07, Trading Review (daily, newest first)
 
 ## Knowledge Gaps
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `2026-10-16 16:59: local hourly run — Clip Studio: better-sqlite3 12, Windows caption fix, suite fully green` connect `ffmpeg.js` to `Session Log.md`?**
-  _High betweenness centrality (0.161) - this node is a cross-community bridge._
+  _High betweenness centrality (0.151) - this node is a cross-community bridge._
 - **Should `main` be split into smaller, more focused modules?**
   _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
 - **Why does `Morning Summary` connect `Morning Summary` to `Active Context.md`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `services/billing.js` be split into smaller, more focused modules?**
   _Cohesion score 0.1437908496732026 - nodes in this community are weakly interconnected._
 - **Should `knowledgeGraph.test.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05584415584415584 - nodes in this community are weakly interconnected._
 - **Should `Morning Summary` be split into smaller, more focused modules?**
-  _Cohesion score 0.027777777777777776 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._
 - **Should `sqlite.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12418300653594772 - nodes in this community are weakly interconnected._
