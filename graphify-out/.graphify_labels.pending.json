@@ -31,7 +31,7 @@
   "29": "storage.test.js",
   "30": "dependencies",
   "31": "package.json",
-  "32": "inProcess.js",
+  "32": "clips.js",
   "33": "scripts",
   "34": "AI Memory Export",
   "35": "ArchitectUX Agent Personality",
@@ -74,7 +74,6 @@
   "72": "ffmpeg.js",
   "73": "Demand brief (2026-11-09)",
   "74": "Crypto Signals (momentum checkpoint system)",
-  "75": "Trading Research Review (daily, its own section)",
   "76": "Level Designer Agent Personality",
   "77": "Narrative Designer Agent Personality",
   "78": "Roblox Avatar Creator Agent Personality",
@@ -89,7 +88,7 @@
   "87": "Marketing TikTok Strategist",
   "88": "Marketing Instagram Curator",
   "89": "Game Asset Store - Launch Kit (Daily Streaks Kit)",
-  "90": "db/index.js",
+  "90": "express",
   "91": "Findings (ranked)",
   "92": "server.js",
   "93": "captions.test.js",
@@ -97,6 +96,5 @@
   "95": "config.js",
   "96": "Trading Review (daily, newest first)",
   "97": "Team Roster",
-  "98": "Video Analyst Runs.md",
-  "99": "Session Log Entry.md"
+  "98": "Video Analyst Runs.md"
 }
