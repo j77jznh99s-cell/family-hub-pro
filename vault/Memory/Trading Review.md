@@ -1,10 +1,23 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Trading Review (daily, newest first)
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-10
+**Market (Binance spot, last close; inference marked):** still ranging under the 4h 50 EMA; far below the 200 EMA on 4h and 1d. 4h ATR 2.6%.
+- BTC 48.2k (1d: 50EMA 63.2k, 200EMA 70.4k, RSI 32; 4h RSI 48), 4h 20-bar range 46.1k-51.1k.
+- ETH 1,472 (1d: 50EMA 1,843, 200EMA 2,091, RSI 35; 4h RSI 51), 4h range 1,403-1,542.
+- SOL 59.8 (1d: 50EMA 77.3, 200EMA 86.8, RSI 34; 4h RSI 45), 4h range 58.6-63.3.
+- Risk (inference): chop favours whipsaws for a cross rule; a drop below the range lows would put the 1d lows (BTC 40.8k) back in play.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 321 trades, avg -0.09R, PF 0.86, max DD 52.9R, newest 30% -0.24R/trade.
+
+**Ideas that passed:** none. No new idea tried today (0 parameter sets).
+**Tested, not shown:** `donchian_20` FAIL (avg +0.047R, PF 1.07, DD 42.6R). `rsi_revert` FAIL (only 28 trades; PF 2.74, DD 2.2R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-09
 **Market (Binance spot, last close; inference marked):** tight range below the 4h 50 EMA; all three still far under the 200 EMA on 4h and 1d. Volatility is low (4h ATR 2.2-2.3%).
