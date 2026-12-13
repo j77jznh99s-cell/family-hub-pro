@@ -63,5 +63,26 @@ class T(unittest.TestCase):
                 self.assertLess(x["entry_i"], x["exit_i"] + 1)
 
 
+class EarlierWindow(unittest.TestCase):
+    """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
+
+    def test_end_days_ago_moves_the_window_back(self):
+        import io, contextlib, time as _t
+        seen = []
+        real = bt.fetch_klines
+        bt.fetch_klines = lambda sym, interval, days, end_ms=None: seen.append((days, end_ms)) or []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                bt.main(["run", "--strategy", "ema_9_21", "--symbols", "BTCUSDT", "--days", "730",
+                         "--end-days-ago", "730", "--json"])
+        finally:
+            bt.fetch_klines = real
+        days, end_ms = seen[0]
+        self.assertEqual(days, 730)
+        ago = (_t.time() * 1000 - end_ms) / 86_400_000
+        self.assertAlmostEqual(ago, 730, delta=0.01)
+        self.assertIn('"end_days_ago": 730', out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

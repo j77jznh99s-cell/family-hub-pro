@@ -6,6 +6,7 @@ Past results describe the past; they are not predictions.
 
   python3 backtest.py run --strategy ema_9_21 --symbols BTCUSDT,ETHUSDT,SOLUSDT --interval 4h --days 730
   python3 backtest.py run --all --json        # every strategy in STRATEGIES
+  python3 backtest.py run --all --days 730 --end-days-ago 730   # the 2 years before that (second check)
   python3 backtest.py list
 
 Data: data-api.binance.vision (public spot klines, no key). Bybit's API is geo-blocked from the cloud,
@@ -214,6 +215,8 @@ def main(argv=None):
     r.add_argument("--symbols", default="BTCUSDT,ETHUSDT,SOLUSDT")
     r.add_argument("--interval", default="4h", choices=list(INTERVAL_MS))
     r.add_argument("--days", type=int, default=730)
+    r.add_argument("--end-days-ago", type=int, default=0,
+                   help="end the window this many days ago (e.g. --days 730 --end-days-ago 730 = the 2 years before the last 2)")
     r.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
     if a.cmd == "list":
@@ -221,9 +224,10 @@ def main(argv=None):
             print(f"{k}: {(f.__doc__ or '').strip().splitlines()[0]}")
         return 0
     names = list(STRATEGIES) if a.all else (a.strategy or ["ema_9_21"])
-    data = {s: fetch_klines(s, a.interval, a.days) for s in a.symbols.split(",")}
+    end_ms = int(time.time() * 1000) - a.end_days_ago * 86_400_000
+    data = {s: fetch_klines(s, a.interval, a.days, end_ms) for s in a.symbols.split(",")}
     res = [backtest(n, data) for n in names]
-    meta = {"interval": a.interval, "days": a.days, "bars": {s: len(b) for s, b in data.items()},
+    meta = {"interval": a.interval, "days": a.days, "end_days_ago": a.end_days_ago, "bars": {s: len(b) for s, b in data.items()},
             "costs": f"{FEE*100:.3f}% fee + {SLIP*100:.2f}% slippage per side", "source": "Binance spot (public)",
             "gate": GATE, "note": "Past data, not a prediction. Research only."}
     if a.json:
