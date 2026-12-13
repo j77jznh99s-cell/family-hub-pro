@@ -88,6 +88,9 @@ and adding a [[Knowledge Graph]] memory layer instead. See the 2026-10-08 row ab
 - 2026-10-24: The whole world must read as one connected map from the start island to the far coast (owner).
 - 2026-10-24: Garden plots live in Greenhollow Gardens (a farm village off the city), not on the garden island (owner). Shop prices stay as they are (owner retracted "open shops free").
 
+## 2026-12-13: Three new trading ideas a day
+Owner: "more if possible". The review tests 3 backlog ideas per run (was 1). To limit lucky passes, a new idea must also pass on 1d or an earlier 2-year window.
+
 ## 2026-12-13: The trading review tests one new idea every day
 Owner: "yes test one new idea a day". Ideas come from the backlog in [[Trading Research Review]]. Still only shown if they pass the backtest gate.
 

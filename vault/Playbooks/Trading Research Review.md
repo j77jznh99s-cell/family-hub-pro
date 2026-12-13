@@ -26,9 +26,12 @@ its config, or any exchange key. Never change `STRATEGY.md`: a failing strategy 
    `risk-assessment`: what would hurt the bot's current rules this week. Every figure sourced; inferences marked.
 3. **Backtest gate (mandatory):** run `backtest.py run --all --days 730 --interval 4h --json`.
    - The bot's live rule (`ema_9_21`, from `STRATEGY.md`) is always tested and reported, pass or fail.
-   - **Every run tests exactly one NEW idea** (owner, 2026-12-13): take the top unchecked item in "Idea backlog"
+   - **Every run tests THREE new ideas** (owner, 2026-12-13: "more if possible"): take the top 3 unchecked items in "Idea backlog"
      below (or a better one you can justify), add it as a function in `STRATEGIES` with a unit test, run the tests,
-     tick it in the backlog with its result. Skip only if the backtest itself can't run (say why).
+     tick each in the backlog with its result. Skip only if the backtest itself can't run (say why).
+   - **More tests = more lucky passes.** Keep a running count of ideas tried (in [[Trading Review]]). A new idea
+     only counts as PASS if it also passes on the **1d** timeframe or on a second, earlier 2-year window
+     (`--days 1460`, judged on the older half); say which. When the backlog runs low, add 5 new original ideas.
      It is shown to the owner **only if it passes the gate**: ≥30 trades, avg ≥ +0.05R after fees and
      slippage, profit factor ≥ 1.1, max drawdown ≤ 15R, and not losing in the newest 30% of the data.
    - Ideas that fail go in one line under "Tested, not shown". Never tune parameters run after run until
@@ -44,7 +47,7 @@ its config, or any exchange key. Never change `STRATEGY.md`: a failing strategy 
 - Fills at the next bar's open; a bar touching both stop and target counts as the stop.
 - A backtest pass is evidence, not proof. Anything going live still needs testnet first and the owner's OK.
 
-## Idea backlog (one per run, top first; tick with PASS/FAIL and date)
+## Idea backlog (three per run, top first; tick with PASS/FAIL and date)
 Original, simple, one parameter set each. Add new ideas at the bottom when you think of them.
 - [ ] `trend_pullback`: price above 1d 200 EMA, 4h pulls back to the 21 EMA and closes back above it; 1.5 ATR stop, 2R target
 - [ ] `squeeze_breakout`: 4h ATR at a 60-bar low, then a close outside the 20-bar range; 1.5 ATR stop, 3R target
@@ -54,3 +57,15 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [ ] `rsi_revert_1h`: `rsi_revert` on 1h bars, for more trades (it had only 28 on 4h)
 - [ ] `inside_bar_break`: 1d inside bar, enter on a break of its high/low in the 200 EMA's direction; stop the other side, 2R
 - [ ] `weekly_open_bias`: long only when price is above the week's open and the 1d 50 EMA; 1 ATR stop, 2R, 3-day time stop
+- [ ] `macd_zero_cross`: MACD(12,26,9) line crosses zero in the 200 EMA's direction; 2 ATR stop, 3R target
+- [ ] `three_bar_reversal`: three lower closes then a close above the prior bar's high, above the 200 EMA; stop under the low, 2R
+- [ ] `atr_channel_break`: close beyond 50 EMA ± 2 ATR (Keltner-style), trend follow; exit back inside the channel
+- [ ] `volume_breakout`: 20-bar high close on 2x the 20-bar average volume; 1.5 ATR stop, 3R
+- [ ] `rsi_trend_hold`: long while RSI(14) > 55 and price above the 50 EMA; exit when RSI < 45; 2 ATR stop
+- [ ] `btc_leads`: trade ETH/SOL only in the direction of BTC's 4h 21 EMA slope, using the bot's 9/21 cross
+- [ ] `gap_fill_1d`: daily open more than 1 ATR from the prior close, fade toward the prior close; 1 ATR stop
+- [ ] `ema_9_21_wider_stop`: the bot's rule with a 3 ATR stop and 2R target (tests whether its stops are too tight)
+- [ ] `ma_ribbon`: 10/20/50 EMAs stacked in order and price pulls back to the 20 EMA; 1.5 ATR stop, 2R
+- [ ] `weekend_filter`: the best idea so far, with no entries Friday 20:00 to Sunday 20:00 UTC
+- [ ] `range_fade`: price at the 20-bar range edge, ADX-style trend filter weak (50 EMA flat); fade to the range middle
+- [ ] `momentum_rank`: each day go long only the strongest of BTC/ETH/SOL by 20-day return when above its 200 EMA; weekly rebalance
