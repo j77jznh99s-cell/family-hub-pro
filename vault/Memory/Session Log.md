@@ -1,6 +1,9 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-13: Trading review now tests one new idea a day
+- Owner approved. Playbook rule changed and an 8-idea backlog added; scheduled task prompt updated to match.
+
 ## 2026-12-04: Daily trading research review + backtest gate
 - Owner asked: run the finance stack inside the existing workflow, daily reviews, backtest every strategy before showing it.
 - New environment "family-hub-pro (market data)" (allows api.bybit.com, data-api.binance.vision, api.exchange.coinbase.com). Bybit is geo-blocked from the cloud, so Binance spot bars are used.
