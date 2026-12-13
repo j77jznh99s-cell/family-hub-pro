@@ -1,10 +1,23 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Trading Review (daily, newest first)
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-13
+**Market (Binance spot, last close; inference marked):** very tight range, price near the 4h 50 EMA; still far below the 200 EMA on 4h and 1d. 4h ATR is 1.4-1.6%, the lowest in this series.
+- BTC 47.7k (1d: 50EMA 61.3k, 200EMA 69.9k, RSI 32; 4h RSI 50), 4h 20-bar range 45.6k-48.8k.
+- ETH 1,474 (1d: 50EMA 1,799, 200EMA 2,079, RSI 36; 4h RSI 53), 4h range 1,412-1,498.
+- SOL 57.6 (1d: 50EMA 75.0, 200EMA 85.9, RSI 32; 4h RSI 44), 4h range 56.0-60.9.
+- Risk (inference): a volatility squeeze like this usually ends in a fast move; a cross rule whipsaws until it does, and stops sized to ATR are tight.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 321 trades, avg -0.10R, PF 0.85, max DD 52.9R, newest 30% -0.24R/trade.
+
+**Ideas that passed:** none. No new idea tried today (0 parameter sets).
+**Tested, not shown:** `donchian_20` FAIL (avg +0.055R, PF 1.08, DD 42.6R). `rsi_revert` FAIL (only 28 trades; PF 2.74, DD 2.2R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-12
 **Market (Binance spot, last close; inference marked):** quiet range just under the 4h 50 EMA; far below the 200 EMA on 4h and 1d. 4h ATR is low at 1.7-1.9%.
