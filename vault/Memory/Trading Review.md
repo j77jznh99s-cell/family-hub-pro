@@ -4,6 +4,8 @@ updated: 2026-12-13
 ---
 # Trading Review (daily, newest first)
 
+> **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
+
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
 
 ## 2026-12-13

@@ -61,6 +61,7 @@ to read), then checks the result and writes memory. See `vault/Playbooks/How Age
 - Products for sale must be **original**: made from scratch, no copied or resold content, no other people's brands or characters. See section 1 of `vault/Projects/Gumroad Digital Products.md`.
 - Never commit secrets (`.env`, API keys, Roblox cookies). Use `.env.example` for placeholders.
 - Trading bot: never weaken or bypass the risk gate, and never place live orders without the owner's explicit go-ahead.
+- Code work follows the `karpathy-guidelines` skill: state assumptions, simplest change that works, touch only what the task needs, prove it with a test. For bugs use `diagnosing-bugs`; for new logic, `tdd`.
 - Flag anything you could not verify (for example, Roblox code not play-tested in Studio).
 
 ## graphify

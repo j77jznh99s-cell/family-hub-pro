@@ -1,6 +1,10 @@
 ---
 tags: [memory, log]
 ---
+## 2026-12-13: Put the new skills to work
+- `tdd`: added `--end-days-ago` to the backtester (test first, 9/9 pass) so the daily review's second check works. First use: `rsi_revert` fails on 2022-24 data.
+- `karpathy-guidelines` + `diagnosing-bugs` + `tdd` made the standard for code work in CLAUDE.md house rules.
+
 ## 2026-12-13: Trading review now tests one new idea a day
 - Owner approved. Playbook rule changed and an 8-idea backlog added; scheduled task prompt updated to match.
 

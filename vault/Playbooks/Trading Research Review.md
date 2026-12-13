@@ -31,7 +31,7 @@ its config, or any exchange key. Never change `STRATEGY.md`: a failing strategy 
      tick each in the backlog with its result. Skip only if the backtest itself can't run (say why).
    - **More tests = more lucky passes.** Keep a running count of ideas tried (in [[Trading Review]]). A new idea
      only counts as PASS if it also passes on the **1d** timeframe or on a second, earlier 2-year window
-     (`--days 1460`, judged on the older half); say which. When the backlog runs low, add 5 new original ideas.
+     (`backtest.py run --strategy <name> --days 730 --end-days-ago 730`); say which. When the backlog runs low, add 5 new original ideas.
      It is shown to the owner **only if it passes the gate**: ≥30 trades, avg ≥ +0.05R after fees and
      slippage, profit factor ≥ 1.1, max drawdown ≤ 15R, and not losing in the newest 30% of the data.
    - Ideas that fail go in one line under "Tested, not shown". Never tune parameters run after run until
