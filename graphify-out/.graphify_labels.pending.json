@@ -1,5 +1,5 @@
 {
-  "0": "00 Home.md",
+  "0": "Trading Research Review.md",
   "1": "main",
   "2": "services/billing.js",
   "3": "knowledgeGraph.test.js",
@@ -31,7 +31,7 @@
   "29": "storage.test.js",
   "30": "dependencies",
   "31": "package.json",
-  "32": "clips.js",
+  "32": "segmenter.js",
   "33": "scripts",
   "34": "AI Memory Export",
   "35": "ArchitectUX Agent Personality",
@@ -89,11 +89,14 @@
   "87": "Marketing TikTok Strategist",
   "88": "Marketing Instagram Curator",
   "89": "Game Asset Store - Launch Kit (Daily Streaks Kit)",
-  "90": "express",
+  "90": "config.js",
   "91": "Findings (ranked)",
   "92": "server.js",
   "93": "captions.test.js",
   "94": "Claude Code Add-ons",
-  "95": "config.js",
-  "96": "Video Analyst Runs.md"
+  "95": "routes/billing.js",
+  "96": "Video Analyst Runs.md",
+  "97": "Trading Research Review (daily, its own section)",
+  "98": "Team Roster",
+  "99": "Family Hub"
 }
