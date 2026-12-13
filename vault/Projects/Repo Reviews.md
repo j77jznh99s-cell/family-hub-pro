@@ -110,3 +110,17 @@ The reel names GitHub **users**, not repos. Their top repos, checked on GitHub:
 Saved as the project skill `finance-research-stack`. It holds the setup notes plus 16 TradingAgents research playbooks
 (technical analysis, risk assessment, thesis review...) that work now with any data. Rule: research only, never wired
 to the Bybit gate or a trading key.
+
+## 2026-12-13: "The Four Horsemen" reel (jens.heitmann): coding-agent skill packs
+
+All four checked by cloning on 2026-12-13 (gh API is limited to our own repo here, so star counts weren't re-read).
+
+| Repo | What it is | License | Verdict |
+| --- | --- | --- | --- |
+| `garrytan/gstack` (YC's CEO) | Slash-command "team" for Claude Code: `/office-hours`, `/autoplan`, `/review`, `/qa` (real browser), `/gstack-ship`, plus a destructive-command guard hook. Publishes its own evals (review panel caught 79% vs 42% of planted bugs, at ~2.4x cost) | MIT | **Install on the PC**, not in this repo: needs Bun, compiles tools and adds hooks to your global Claude settings. Updated today |
+| `cursor/plugins` → `pstack` (Lauren Tan, Cursor/React core) | ~60 "rigor" skills (`poteto-mode`, `tdd`, `blast-radius`, `unslop`, 30 engineering principles); multi-model by design | MIT | **Optional, PC**: `/plugin marketplace add cursor/plugins` then `/plugin install pstack@cursor-plugins`. Overlaps gstack; pick one |
+| Karpathy → `forrestchang/andrej-karpathy-skills` | One short rule set from Karpathy's post on LLM coding mistakes: think first, keep it simple, surgical changes, verifiable goals | MIT (per README) | **Installed** as `karpathy-guidelines` |
+| `mattpocock/skills` | Small, composable engineering skills (no process lock-in) | MIT | **Installed 7**: `diagnosing-bugs`, `tdd`, `grill-me`, `handoff`, `prototype`, `improve-codebase-architecture`, `wait-what`. Skipped his `code-review` (name clash with the built-in one) and the ones that post to an issue tracker |
+
+Note: the "Andrej Karpathy" card in the reel is a person, not a repo; the popular repo built from his advice is forrestchang's.
+Not verified: gstack and pstack running (they're PC installs); the installed skills' effect on output quality.
