@@ -13,9 +13,8 @@
   "11": "Sproutling Isles — Game Design Doc",
   "12": "storage.test.js",
   "13": "Gumroad Digital Products",
-  "14": "ref_path",
+  "14": "config.js",
   "15": "Clip Studio",
-  "16": "local.js",
   "17": "Session Log.md",
   "18": "1. Pre-launch checklist",
   "19": "5. Week 1–8 live-ops calendar",
@@ -31,7 +30,6 @@
   "29": "queue.test.js",
   "30": "Work Queue",
   "31": "dependencies",
-  "32": "db.test.js",
   "33": "Owner Profile",
   "34": "AI Memory Export",
   "35": "ArchitectUX Agent Personality",
@@ -44,7 +42,6 @@
   "42": "install-graphify.sh",
   "43": "Knowledge Graph",
   "44": "Roblox Market Research 2026",
-  "45": "Team Roster",
   "46": "Start Here: laptop",
   "47": "product-maker.md",
   "48": "video-analyst.md",
@@ -97,6 +94,5 @@
   "95": "express-rate-limit",
   "96": "Trading Review (daily, newest first)",
   "97": "knowledgeGraph.test.js",
-  "98": "Session Log Entry.md",
   "99": "Trading Research Review (daily, its own section)"
 }
