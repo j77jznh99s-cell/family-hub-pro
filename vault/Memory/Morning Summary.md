@@ -8,6 +8,29 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-14
+
+**Done overnight/today**
+- You approved testing more new ideas per day — the trading review now tries 3 backlog ideas/run (was 1), with a new "must also pass an earlier 2-year window" check to filter out lucky-looking passes.
+- Today's run tried 3 new ideas (`trend_pullback`, `squeeze_breakout`, `ema_9_21_daily`) — **all failed**, same as the bot's own `ema_9_21` rule, now **10 days running**. `STRATEGY.md` still untouched.
+- A standing-by note: re-testing `rsi_revert` (which had looked promising) on the 2 years before the main window showed it fails there too (−0.06R/trade) — its earlier good numbers look like luck.
+- Installed `karpathy-guidelines` and 7 Matt Pocock engineering skills (`tdd`, `diagnosing-bugs`, etc.) from a reel review; CLAUDE.md's house rules now point all code work at them. Two similar bigger skill packs (`gstack`, `pstack`) are recommended for your PC but not installed here.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Still waiting on your call on the bot's `ema_9_21` rule failing its backtest, now 10 days running, with no replacement idea found yet either (see [[Trading Review]]).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, now testing 3 new ideas instead of 1. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-13
 
 **Done overnight/today**
