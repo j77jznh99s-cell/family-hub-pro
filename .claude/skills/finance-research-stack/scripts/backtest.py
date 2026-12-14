@@ -126,7 +126,46 @@ def s_rsi_revert(bars, n=14, lo=30, hi=70, trend=200, atr_mult=1.5, target_r=1.5
     return sig
 
 
-STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert}
+def s_trend_pullback(bars, fast=21, trend=1200, atr_mult=1.5, target_r=2.0, max_bars=30):
+    """Trend pullback: price above the ~1d 200 EMA (4h EMA 1200), close dips to/below the 21 EMA then closes back
+    above it (mirror for short). 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    f, t, a = ema(c, fast), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if c[i] > t[i] and c[i - 1] <= f[i - 1] and c[i] > f[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < t[i] and c[i - 1] >= f[i - 1] and c[i] < f[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_squeeze_breakout(bars, n=20, look=60, recent=5, atr_mult=1.5, target_r=3.0, max_bars=30):
+    """Volatility squeeze breakout: ATR hit a 60-bar low within the last 5 bars, then a close outside the prior
+    20-bar high/low. 1.5 ATR stop, 3R target."""
+    a = atr(bars)
+    sig = [None] * len(bars)
+    for i in range(look + 14, len(bars)):
+        sq = any(a[k] <= min(a[k - look + 1:k + 1]) for k in range(i - recent, i))
+        if not sq:
+            continue
+        hi = max(b[2] for b in bars[i - n:i]); lo = min(b[3] for b in bars[i - n:i])
+        if bars[i][4] > hi:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif bars[i][4] < lo:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_ema_9_21_daily(bars):
+    """The bot's 9/21 rule on 1d bars (200 EMA filter, 1.5 ATR stop, 3R, 5-bar time stop). Run on 1d data."""
+    return s_ema_9_21(bars, max_bars=5)
+
+
+STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
+              "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
+              "ema_9_21_daily": s_ema_9_21_daily}
+STRATEGY_INTERVAL = {"ema_9_21_daily": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------
@@ -226,7 +265,14 @@ def main(argv=None):
     names = list(STRATEGIES) if a.all else (a.strategy or ["ema_9_21"])
     end_ms = int(time.time() * 1000) - a.end_days_ago * 86_400_000
     data = {s: fetch_klines(s, a.interval, a.days, end_ms) for s in a.symbols.split(",")}
-    res = [backtest(n, data) for n in names]
+    syms = a.symbols.split(",")
+    extra = {}  # bars for strategies that need another interval
+    res = []
+    for n in names:
+        iv = STRATEGY_INTERVAL.get(n, a.interval)
+        if iv != a.interval and iv not in extra:
+            extra[iv] = {s: fetch_klines(s, iv, a.days, end_ms) for s in syms}
+        res.append(backtest(n, data if iv == a.interval else extra[iv]))
     meta = {"interval": a.interval, "days": a.days, "end_days_ago": a.end_days_ago, "bars": {s: len(b) for s, b in data.items()},
             "costs": f"{FEE*100:.3f}% fee + {SLIP*100:.2f}% slippage per side", "source": "Binance spot (public)",
             "gate": GATE, "note": "Past data, not a prediction. Research only."}

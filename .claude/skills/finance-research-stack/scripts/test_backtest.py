@@ -63,6 +63,36 @@ class T(unittest.TestCase):
                 self.assertLess(x["entry_i"], x["exit_i"] + 1)
 
 
+class NewIdeas(unittest.TestCase):
+    def test_trend_pullback_long_signal(self):
+        # steady uptrend, then one dip below the 21 EMA and a close back above it
+        closes = [100 + 0.5 * i for i in range(1300)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        bars[1250] = bar(1250, 700, 701, 650, 660)   # sharp dip below the fast EMA
+        bars[1251] = bar(1251, 660, 800, 659, 790)   # closes back above it
+        sig = bt.s_trend_pullback(bars)
+        self.assertIsNotNone(sig[1251]); self.assertEqual(sig[1251]["side"], 1)
+        self.assertEqual(sig[1251]["target_r"], 2.0)
+        self.assertIsNone(sig[1000])
+
+    def test_squeeze_breakout_signals_after_quiet_then_break(self):
+        import math
+        bars = [bar(i, 100, 100 + 6 + 4 * math.sin(i / 7), 100 - 6 - 4 * math.sin(i / 7), 100) for i in range(150)]
+        bars += [bar(150 + k, 100, 100.2, 99.8, 100) for k in range(40)]   # ATR decays to a low
+        bars.append(bar(190, 100, 103, 99.9, 102.5))                       # close above the 20-bar high
+        sig = bt.s_squeeze_breakout(bars)
+        self.assertIsNotNone(sig[190]); self.assertEqual(sig[190]["side"], 1)
+        self.assertIsNone(sig[100])
+
+    def test_ema_9_21_daily_uses_5_bar_time_stop_and_1d(self):
+        self.assertEqual(bt.STRATEGY_INTERVAL["ema_9_21_daily"], "1d")
+        closes = [100 + i * 0.3 for i in range(400)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        for s in bt.s_ema_9_21_daily(bars):
+            if s:
+                self.assertEqual(s["max_bars"], 5)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

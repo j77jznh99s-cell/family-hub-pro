@@ -49,9 +49,9 @@ its config, or any exchange key. Never change `STRATEGY.md`: a failing strategy 
 
 ## Idea backlog (three per run, top first; tick with PASS/FAIL and date)
 Original, simple, one parameter set each. Add new ideas at the bottom when you think of them.
-- [ ] `trend_pullback`: price above 1d 200 EMA, 4h pulls back to the 21 EMA and closes back above it; 1.5 ATR stop, 2R target
-- [ ] `squeeze_breakout`: 4h ATR at a 60-bar low, then a close outside the 20-bar range; 1.5 ATR stop, 3R target
-- [ ] `ema_9_21_daily`: the bot's rule on 1d bars instead of 4h (same stops), to see if the timeframe is the problem
+- [x] `trend_pullback` (FAIL 2026-12-14): price above 1d 200 EMA, 4h pulls back to the 21 EMA and closes back above it; 1.5 ATR stop, 2R target
+- [x] `squeeze_breakout` (FAIL 2026-12-14): 4h ATR at a 60-bar low, then a close outside the 20-bar range; 1.5 ATR stop, 3R target
+- [x] `ema_9_21_daily` (FAIL 2026-12-14): the bot's rule on 1d bars instead of 4h (same stops), to see if the timeframe is the problem
 - [ ] `ema_9_21_no_short`: the bot's rule, longs only
 - [ ] `donchian_55`: 55-bar breakout, 2 ATR stop, 20-bar opposite channel exit (classic slow trend follow)
 - [ ] `rsi_revert_1h`: `rsi_revert` on 1h bars, for more trades (it had only 28 on 4h)

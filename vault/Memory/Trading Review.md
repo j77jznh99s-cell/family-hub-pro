@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-14
+**Market (Binance spot, last close; inference marked):** still capped under the 4h 50 EMA, drifting to the range lows; far below the 200 EMA on 4h and 1d. 4h ATR is 1.4%, very quiet.
+- BTC 46.8k (1d: 50EMA 60.8k, 200EMA 69.7k, RSI 31; 4h RSI 42), 4h 20-bar range 45.6k-48.7k.
+- ETH 1,450 (1d: 50EMA 1,786, 200EMA 2,072, RSI 35; 4h RSI 45), 4h range 1,412-1,498.
+- SOL 57.1 (1d: 50EMA 74.3, 200EMA 85.7, RSI 31; 4h RSI 42), 4h range 56.0-58.7.
+- Risk (inference): the squeeze is still on; a break lower would retest the 1d lows (BTC 40.8k, ETH 1,243, SOL 52.0).
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 321 trades, avg -0.10R, PF 0.85, max DD 52.9R, newest 30% -0.24R/trade.
+
+**New ideas tested today: 3 (`trend_pullback`, `squeeze_breakout`, `ema_9_21_daily`), all FAIL.** Running count of ideas tried: 3 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added.
+**Ideas that passed:** none.
+**Tested, not shown:** `trend_pullback` (avg -0.10R, PF 0.86, DD 44.9R), `squeeze_breakout` (avg -0.28R, PF 0.67, DD 54.8R), `ema_9_21_daily` on 1d (24 trades, avg -0.01R, PF 0.98, so the timeframe is not the fix); `donchian_20` (PF 1.08, DD 42.6R); `rsi_revert` (28 trades).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check needed since none passed.
 
 ## 2026-12-13
 **Market (Binance spot, last close; inference marked):** very tight range, price near the 4h 50 EMA; still far below the 200 EMA on 4h and 1d. 4h ATR is 1.4-1.6%, the lowest in this series.
