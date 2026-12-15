@@ -93,6 +93,33 @@ class NewIdeas(unittest.TestCase):
                 self.assertEqual(s["max_bars"], 5)
 
 
+class NewIdeas2(unittest.TestCase):
+    def test_no_short_only_keeps_longs(self):
+        import math
+        base = [100 + 0.1 * i if i < 750 else 175 - 0.15 * (i - 750) for i in range(1500)]   # up, then down
+        closes = [b + 4 * math.sin(i / 4) for i, b in enumerate(base)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        full = [x for x in bt.s_ema_9_21(bars) if x]
+        part = [x for x in bt.s_ema_9_21_no_short(bars) if x]
+        self.assertTrue(any(x["side"] == -1 for x in full))
+        self.assertTrue(part and all(x["side"] == 1 for x in part))
+
+    def test_donchian_55_breakout_and_channel_exit(self):
+        bars = [bar(i, 100, 101, 99, 100) for i in range(80)]
+        bars.append(bar(80, 100, 106, 100, 105))          # close above the 55-bar high
+        bars += [bar(81 + k, 105 + k, 106 + k, 104 + k, 105.5 + k) for k in range(5)]
+        bars.append(bar(86, 108, 108, 90, 91))            # close under the 20-bar low
+        bars += [bar(87 + k, 91, 92, 90, 91) for k in range(3)]
+        sig = bt.s_donchian_55(bars)
+        self.assertEqual(sig[80]["side"], 1)
+        self.assertIsNone(sig[60])
+        self.assertFalse(sig[80]["exit_on"](82)); self.assertTrue(sig[80]["exit_on"](86))
+
+    def test_rsi_revert_1h_runs_on_1h(self):
+        self.assertEqual(bt.STRATEGY_INTERVAL["rsi_revert_1h"], "1h")
+        self.assertEqual(bt.INTERVAL_MS["1h"], 3600_000)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

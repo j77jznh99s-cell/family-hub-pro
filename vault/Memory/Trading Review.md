@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-15
+**Market (Binance spot, last close; inference marked):** broke below the quiet range and is now under the 4h range lows; far below the 200 EMA on 4h and 1d. 4h ATR rose to 1.8-2.1%.
+- BTC 45.5k (1d: 50EMA 60.1k, 200EMA 69.6k, RSI 29; 4h RSI 40), 4h 20-bar range 43.7k-48.7k.
+- ETH 1,391 (1d: 50EMA 1,768, 200EMA 2,069, RSI 32; 4h RSI 38), 4h range 1,351-1,498.
+- SOL 55.9 (1d: 50EMA 73.5, 200EMA 85.5, RSI 30; 4h RSI 39), 4h range 54.6-58.7.
+- Risk (inference): the squeeze resolved down; the 1d lows (BTC 40.8k, ETH 1,243, SOL 52.0) are the next levels, and the bot's rule is short-only while below the 200 EMA.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 321 trades, avg -0.10R, PF 0.85, max DD 52.9R, newest 30% -0.24R/trade.
+
+**New ideas tested today: 3 (`ema_9_21_no_short`, `donchian_55`, `rsi_revert_1h`), all FAIL.** Running count of ideas tried: 6 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (15 pass).
+**Ideas that passed:** none.
+**Tested, not shown:** `ema_9_21_no_short` (139 trades, avg -0.22R, PF 0.69, so the shorts were not the problem); `donchian_55` (195 trades, avg +0.15R, PF 1.23, newest 30% +0.98R, but max DD 26.4R vs the 15R limit: fails only on drawdown); `rsi_revert_1h` (119 trades, avg -0.14R, PF 0.73).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check since none passed.
 
 ## 2026-12-14
 **Market (Binance spot, last close; inference marked):** still capped under the 4h 50 EMA, drifting to the range lows; far below the 200 EMA on 4h and 1d. 4h ATR is 1.4%, very quiet.

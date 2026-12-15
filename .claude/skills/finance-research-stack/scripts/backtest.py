@@ -162,10 +162,43 @@ def s_ema_9_21_daily(bars):
     return s_ema_9_21(bars, max_bars=5)
 
 
+def s_ema_9_21_no_short(bars):
+    """The bot's 9/21 rule, longs only (same filter, stops and exits)."""
+    return [x if x and x["side"] == 1 else None for x in s_ema_9_21(bars)]
+
+
+def s_donchian_55(bars, n=55, exit_n=20, atr_mult=2.0, max_bars=200):
+    """Slow trend follow: close above the prior 55-bar high (long) / below the low (short), 2 ATR stop, exit when
+    the close breaks the opposite 20-bar channel. No profit target."""
+    a = atr(bars)
+    c = [b[4] for b in bars]
+    sig = [None] * len(bars)
+
+    def lo_exit(j):  # long exit: close under the prior 20-bar low
+        return c[j] < min(b[3] for b in bars[j - exit_n:j])
+
+    def hi_exit(j):  # short exit: close over the prior 20-bar high
+        return c[j] > max(b[2] for b in bars[j - exit_n:j])
+
+    for i in range(max(n, 14), len(bars)):
+        hi = max(b[2] for b in bars[i - n:i]); lo = min(b[3] for b in bars[i - n:i])
+        if c[i] > hi:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars, "exit_on": lo_exit}
+        elif c[i] < lo:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars, "exit_on": hi_exit}
+    return sig
+
+
+def s_rsi_revert_1h(bars):
+    """`rsi_revert` unchanged, run on 1h bars for more trades."""
+    return s_rsi_revert(bars)
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
-              "ema_9_21_daily": s_ema_9_21_daily}
-STRATEGY_INTERVAL = {"ema_9_21_daily": "1d"}  # strategies that always need a specific bar size
+              "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
+              "donchian_55": s_donchian_55, "rsi_revert_1h": s_rsi_revert_1h}
+STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------

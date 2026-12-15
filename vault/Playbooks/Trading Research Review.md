@@ -52,9 +52,9 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `trend_pullback` (FAIL 2026-12-14): price above 1d 200 EMA, 4h pulls back to the 21 EMA and closes back above it; 1.5 ATR stop, 2R target
 - [x] `squeeze_breakout` (FAIL 2026-12-14): 4h ATR at a 60-bar low, then a close outside the 20-bar range; 1.5 ATR stop, 3R target
 - [x] `ema_9_21_daily` (FAIL 2026-12-14): the bot's rule on 1d bars instead of 4h (same stops), to see if the timeframe is the problem
-- [ ] `ema_9_21_no_short`: the bot's rule, longs only
-- [ ] `donchian_55`: 55-bar breakout, 2 ATR stop, 20-bar opposite channel exit (classic slow trend follow)
-- [ ] `rsi_revert_1h`: `rsi_revert` on 1h bars, for more trades (it had only 28 on 4h)
+- [x] `ema_9_21_no_short` (FAIL 2026-12-15): the bot's rule, longs only
+- [x] `donchian_55` (FAIL 2026-12-15): 55-bar breakout, 2 ATR stop, 20-bar opposite channel exit (classic slow trend follow)
+- [x] `rsi_revert_1h` (FAIL 2026-12-15): `rsi_revert` on 1h bars, for more trades (it had only 28 on 4h)
 - [ ] `inside_bar_break`: 1d inside bar, enter on a break of its high/low in the 200 EMA's direction; stop the other side, 2R
 - [ ] `weekly_open_bias`: long only when price is above the week's open and the 1d 50 EMA; 1 ATR stop, 2R, 3-day time stop
 - [ ] `macd_zero_cross`: MACD(12,26,9) line crosses zero in the 200 EMA's direction; 2 ATR stop, 3R target
