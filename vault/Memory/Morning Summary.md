@@ -8,6 +8,28 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-15
+
+**Done overnight/today**
+- The volatility squeeze flagged yesterday resolved **downward**: BTC/ETH/SOL broke below their recent ranges overnight (BTC 45.5k, ETH 1,391, SOL 55.9).
+- Trading review tried 3 more backlog ideas — all failed, but one came close: `donchian_55` (slow trend-follow) had a genuinely positive edge (avg +0.15R, PF 1.23, recent trades +0.98R) and only failed on drawdown (26.4R vs the 15R limit). Worth another look if the gate's drawdown limit is negotiable.
+- The bot's own `ema_9_21` rule still FAILS its backtest, now **11 days running**. `STRATEGY.md` untouched.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Still waiting on your call on the bot's rule failing its backtest (11 days) — and now there's a near-miss idea (`donchian_55`) worth deciding on: loosen the drawdown limit to let it pass, or leave the gate as is? See [[Trading Review]].
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing 3 more backlog ideas. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-14
 
 **Done overnight/today**
