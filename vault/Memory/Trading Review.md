@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-16
+**Market (Binance spot, last close; inference marked):** grinding lower; all three under the 4h 50 and 200 EMA and far below the 1d 200 EMA, with 1d RSI near 27-30. 4h ATR 2.3-2.6%.
+- BTC 44.1k (1d: 50EMA 59.5k, 200EMA 69.3k, RSI 27; 4h RSI 35), 4h 20-bar range 43.4k-48.7k.
+- ETH 1,374 (1d: 50EMA 1,752, 200EMA 2,066, RSI 30; 4h RSI 38), 4h range 1,351-1,493.
+- SOL 55.3 (1d: 50EMA 72.8, 200EMA 85.2, RSI 30; 4h RSI 40), 4h range 54.6-58.3.
+- Risk (inference): price sits near the 4h range lows with no sign of reversal; the next supports are the 1d lows (BTC 40.8k, ETH 1,243, SOL 52.0). Oversold bounces can still hit short entries.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 322 trades, avg -0.08R, PF 0.87, max DD 52.9R, newest 30% -0.18R/trade.
+
+**New ideas tested today: 3 (`inside_bar_break` on 1d, `weekly_open_bias`, `macd_zero_cross`), all FAIL.** Running count of ideas tried: 9 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (18 pass).
+**Ideas that passed:** none.
+**Tested, not shown:** `inside_bar_break` (87 trades, avg -0.01R, PF 0.98, DD 12.1R: no edge); `weekly_open_bias` (204 trades, avg -0.11R, PF 0.85, DD 37.0R); `macd_zero_cross` (213 trades, avg -0.04R, PF 0.93, DD 33.8R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check since none passed.
 
 ## 2026-12-15
 **Market (Binance spot, last close; inference marked):** broke below the quiet range and is now under the 4h range lows; far below the 200 EMA on 4h and 1d. 4h ATR rose to 1.8-2.1%.

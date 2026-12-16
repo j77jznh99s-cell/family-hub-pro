@@ -194,11 +194,62 @@ def s_rsi_revert_1h(bars):
     return s_rsi_revert(bars)
 
 
+def s_inside_bar_break(bars, trend=200, target_r=2.0, max_bars=10):
+    """Daily inside bar: bar i-1 sits inside bar i-2; the next close beyond the inside bar's high (low), in the
+    200 EMA's direction, enters. Stop at the other side of the inside bar, 2R target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    t = ema(c, trend)
+    sig = [None] * len(bars)
+    for i in range(max(trend, 3), len(bars)):
+        _, _, ph, pl, _ = bars[i - 1]
+        _, _, gh, gl, _ = bars[i - 2]
+        if not (ph < gh and pl > gl):
+            continue
+        if c[i] > ph and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": c[i] - pl, "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < pl and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": ph - c[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_weekly_open_bias(bars, trend=300, atr_mult=1.0, target_r=2.0, max_bars=18):
+    """Long only: 4h close crosses above the week's open (Monday 00:00 UTC) while above the ~1d 50 EMA (4h EMA 300).
+    1 ATR stop, 2R target, 3-day (18 bar) time stop."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    wk, wopen = None, None
+    for i, b in enumerate(bars):
+        day = b[0] // 86_400_000
+        key = day - (day + 3) % 7          # Monday of this bar's week (epoch day 0 was a Thursday)
+        if key != wk:
+            wk, wopen = key, b[1]
+        if i >= trend and c[i] > wopen >= c[i - 1] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_macd_zero_cross(bars, trend=200, atr_mult=2.0, target_r=3.0, max_bars=30):
+    """MACD(12,26) line crosses zero in the 200 EMA's direction. 2 ATR stop, 3R target."""
+    c = [b[4] for b in bars]
+    m = [x - y for x, y in zip(ema(c, 12), ema(c, 26))]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if m[i - 1] <= 0 < m[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif m[i - 1] >= 0 > m[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
-              "donchian_55": s_donchian_55, "rsi_revert_1h": s_rsi_revert_1h}
-STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h"}  # strategies that always need a specific bar size
+              "donchian_55": s_donchian_55, "rsi_revert_1h": s_rsi_revert_1h,
+              "inside_bar_break": s_inside_bar_break, "weekly_open_bias": s_weekly_open_bias,
+              "macd_zero_cross": s_macd_zero_cross}
+STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------

@@ -55,9 +55,9 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `ema_9_21_no_short` (FAIL 2026-12-15): the bot's rule, longs only
 - [x] `donchian_55` (FAIL 2026-12-15): 55-bar breakout, 2 ATR stop, 20-bar opposite channel exit (classic slow trend follow)
 - [x] `rsi_revert_1h` (FAIL 2026-12-15): `rsi_revert` on 1h bars, for more trades (it had only 28 on 4h)
-- [ ] `inside_bar_break`: 1d inside bar, enter on a break of its high/low in the 200 EMA's direction; stop the other side, 2R
-- [ ] `weekly_open_bias`: long only when price is above the week's open and the 1d 50 EMA; 1 ATR stop, 2R, 3-day time stop
-- [ ] `macd_zero_cross`: MACD(12,26,9) line crosses zero in the 200 EMA's direction; 2 ATR stop, 3R target
+- [x] `inside_bar_break` (FAIL 2026-12-16): 1d inside bar, enter on a break of its high/low in the 200 EMA's direction; stop the other side, 2R
+- [x] `weekly_open_bias` (FAIL 2026-12-16): long only when price is above the week's open and the 1d 50 EMA; 1 ATR stop, 2R, 3-day time stop
+- [x] `macd_zero_cross` (FAIL 2026-12-16): MACD(12,26,9) line crosses zero in the 200 EMA's direction; 2 ATR stop, 3R target
 - [ ] `three_bar_reversal`: three lower closes then a close above the prior bar's high, above the 200 EMA; stop under the low, 2R
 - [ ] `atr_channel_break`: close beyond 50 EMA ± 2 ATR (Keltner-style), trend follow; exit back inside the channel
 - [ ] `volume_breakout`: 20-bar high close on 2x the 20-bar average volume; 1.5 ATR stop, 3R

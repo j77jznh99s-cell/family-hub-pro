@@ -120,6 +120,50 @@ class NewIdeas2(unittest.TestCase):
         self.assertEqual(bt.INTERVAL_MS["1h"], 3600_000)
 
 
+class NewIdeas3(unittest.TestCase):
+    def test_inside_bar_break_long_and_short(self):
+        base = [bar(i, 100 + 0.5 * i, 101 + 0.5 * i, 99 + 0.5 * i, 100 + 0.5 * i) for i in range(260)]
+        base[255] = bar(255, 230, 240, 220, 235)          # mother bar
+        base[256] = bar(256, 232, 236, 225, 233)          # inside bar
+        base[257] = bar(257, 233, 245, 232, 242)          # closes above the inside bar's high, uptrend
+        sig = bt.s_inside_bar_break(base)
+        self.assertEqual(sig[257]["side"], 1)
+        self.assertAlmostEqual(sig[257]["stop_dist"], 242 - 225)
+        self.assertEqual(bt.STRATEGY_INTERVAL["inside_bar_break"], "1d")
+        down = [bar(i, 400 - 0.5 * i, 401 - 0.5 * i, 399 - 0.5 * i, 400 - 0.5 * i) for i in range(260)]
+        down[255] = bar(255, 270, 280, 260, 265)
+        down[256] = bar(256, 268, 275, 262, 266)
+        down[257] = bar(257, 266, 267, 250, 252)
+        self.assertEqual(bt.s_inside_bar_break(down)[257]["side"], -1)
+
+    def test_weekly_open_bias_crosses_week_open_in_uptrend(self):
+        day = 86_400_000
+        monday = (20 * 7 + 4) * day      # epoch day 144 = a Monday (day % 7 == 4 is Monday)
+        bars = []
+        for i in range(400):
+            t0 = monday - 400 * 4 * 3_600_000 + i * 14_400_000
+            c = 100 + 0.05 * i
+            bars.append((t0, c, c + 0.5, c - 0.5, c))
+        wk_start = [i for i, b in enumerate(bars) if (b[0] // day - (b[0] // day + 3) % 7) * day == b[0] - b[0] % day and (b[0] // day + 3) % 7 == 0 and b[0] % day == 0]
+        self.assertTrue(wk_start)
+        k = wk_start[-2]                                   # a Monday 00:00 bar well inside the data
+        bars[k] = (bars[k][0], 120.0, 120.5, 100.0, 105.0)  # week opens high...
+        bars[k + 1] = (bars[k + 1][0], 105.0, 125.0, 104.0, 124.0)  # ...then closes above the week open
+        sig = bt.s_weekly_open_bias(bars)
+        self.assertEqual(sig[k + 1]["side"], 1)
+        self.assertEqual(sig[k + 1]["max_bars"], 18)
+        self.assertTrue(all(x is None or x["side"] == 1 for x in sig))
+
+    def test_macd_zero_cross_up_in_uptrend(self):
+        import math
+        closes = [100 + 0.05 * i + 4 * math.sin(i / 5) for i in range(800)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        sig = [x for x in bt.s_macd_zero_cross(bars) if x]
+        self.assertTrue(sig)
+        self.assertTrue(all(x["target_r"] == 3.0 for x in sig))
+        self.assertTrue(sum(x["side"] == 1 for x in sig) > sum(x["side"] == -1 for x in sig))
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 
