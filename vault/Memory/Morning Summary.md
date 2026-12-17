@@ -8,6 +8,28 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-17
+
+**Done overnight/today**
+- Market bounced off the lows up to the 4h 50 EMA (BTC 45.7k, ETH 1,437, SOL 57.1) — a relief bounce; failing at that level would keep the downtrend going.
+- Trading review tried 3 more backlog ideas (`three_bar_reversal`, `atr_channel_break`, `rsi_trend_hold`) — all failed, no near-misses. One idea (`volume_breakout`) was skipped since the bar data has no volume column yet.
+- The bot's own `ema_9_21` rule still FAILS, now **13 days running**. `STRATEGY.md` untouched. 12 backlog ideas tried so far, none passed.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Still waiting on your call on the `donchian_55` near-miss from 2 days ago and the bot's rule failing its backtest (13 days) — see [[Trading Review]].
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing 3 more backlog ideas. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-16
 
 **Done overnight/today**
