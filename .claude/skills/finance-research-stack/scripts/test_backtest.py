@@ -164,6 +164,37 @@ class NewIdeas3(unittest.TestCase):
         self.assertTrue(sum(x["side"] == 1 for x in sig) > sum(x["side"] == -1 for x in sig))
 
 
+class NewIdeas4(unittest.TestCase):
+    def test_three_bar_reversal_long(self):
+        closes = [100 + 0.5 * i for i in range(300)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        for k, c in zip((250, 251, 252), (224, 222, 220)):      # three lower closes (bar 249 closed at 224.5)
+            bars[k] = bar(k, c + 1, c + 1.5, c - 1, c)
+        bars[253] = bar(253, 221, 231, 220, 230)                # closes above the prior bar's high (221.5)
+        sig = bt.s_three_bar_reversal(bars)
+        self.assertEqual(sig[253]["side"], 1)
+        self.assertAlmostEqual(sig[253]["stop_dist"], 230 - 219)   # lowest low of bars 250..253 is 219
+        self.assertTrue(all(x is None or x["side"] == 1 for x in sig))
+
+    def test_atr_channel_break_enters_on_cross_and_exits_inside(self):
+        bars = [bar(i, 100, 100.5, 99.5, 100) for i in range(120)]
+        bars.append(bar(120, 100, 110, 100, 109))               # close far above the upper band
+        bars += [bar(121 + k, 100, 100.5, 99.5, 100) for k in range(5)]   # back inside
+        sig = bt.s_atr_channel_break(bars)
+        self.assertEqual(sig[120]["side"], 1)
+        self.assertEqual(sig[120]["target_r"], 1000.0)
+        self.assertTrue(sig[120]["exit_on"](122))
+
+    def test_rsi_trend_hold_long_only_with_rsi_exit(self):
+        closes = [100 + 0.3 * i for i in range(100)]
+        closes += [closes[-1] - 1.5 * (k + 1) for k in range(5)] + [closes[-1] - 7.5 + 1.5 * (k + 1) for k in range(30)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = [x for x in bt.s_rsi_trend_hold(bars) if x]
+        self.assertTrue(sig)
+        self.assertTrue(all(x["side"] == 1 for x in sig))
+        self.assertTrue(callable(sig[0]["exit_on"]))
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

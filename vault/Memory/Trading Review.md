@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-17
+**Market (Binance spot, last close; inference marked):** bounced off the lows to the 4h 50 EMA (ETH, SOL just under/at it, BTC below); all still far below the 4h and 1d 200 EMA. 4h RSI 51-55, 1d RSI 33-39. 4h ATR 2.3-2.5%.
+- BTC 45.7k (1d: 50EMA 58.9k, 200EMA 68.9k, RSI 33; 4h RSI 51), 4h 20-bar range 42.5k-47.4k.
+- ETH 1,437 (1d: 50EMA 1,739, 200EMA 2,052, RSI 39; 4h RSI 55), 4h range 1,305-1,490.
+- SOL 57.1 (1d: 50EMA 72.1, 200EMA 84.6, RSI 36; 4h RSI 55), 4h range 53.0-58.2.
+- Risk (inference): a relief bounce into the 4h 50 EMA; failing there keeps the downtrend, and a cross rule can fire a long that gets stopped.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 322 trades, avg -0.07R, PF 0.89, max DD 52.9R, newest 30% -0.16R/trade.
+
+**New ideas tested today: 3 (`three_bar_reversal`, `atr_channel_break`, `rsi_trend_hold`), all FAIL.** Running count of ideas tried: 12 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (21 pass). `volume_breakout` was skipped for now because the bar data has no volume column yet; it stays in the backlog.
+**Ideas that passed:** none.
+**Tested, not shown:** `three_bar_reversal` (73 trades, avg +0.03R, PF 1.05, DD 9.0R, newest 30% -0.05R); `atr_channel_break` (692 trades, avg +0.03R, PF 1.10, DD 42.4R); `rsi_trend_hold` (280 trades, avg -0.01R, PF 0.98, DD 37.4R).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check since none passed.
 
 ## 2026-12-16
 **Market (Binance spot, last close; inference marked):** grinding lower; all three under the 4h 50 and 200 EMA and far below the 1d 200 EMA, with 1d RSI near 27-30. 4h ATR 2.3-2.6%.

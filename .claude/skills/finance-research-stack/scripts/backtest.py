@@ -243,12 +243,59 @@ def s_macd_zero_cross(bars, trend=200, atr_mult=2.0, target_r=3.0, max_bars=30):
     return sig
 
 
+def s_three_bar_reversal(bars, trend=200, target_r=2.0, max_bars=12):
+    """Long only: three lower closes, then a close above the prior bar's high while above the 200 EMA.
+    Stop under the lowest low of those bars, 2R target."""
+    c = [b[4] for b in bars]
+    t = ema(c, trend)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if c[i - 3] < c[i - 4] and c[i - 2] < c[i - 3] and c[i - 1] < c[i - 2] \
+                and c[i] > bars[i - 1][2] and c[i] > t[i]:
+            dist = c[i] - min(b[3] for b in bars[i - 3:i + 1])
+            if dist > 0:
+                sig[i] = {"side": 1, "stop_dist": dist, "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_atr_channel_break(bars, mid=50, mult=2.0, atr_mult=2.0, max_bars=100):
+    """Keltner-style trend follow: close crosses beyond the 50 EMA +/- 2 ATR channel; exit when the close is back
+    inside the channel. 2 ATR stop, no profit target."""
+    c = [b[4] for b in bars]
+    m, a = ema(c, mid), atr(bars)
+    up = [x + mult * y for x, y in zip(m, a)]
+    lo = [x - mult * y for x, y in zip(m, a)]
+    sig = [None] * len(bars)
+    for i in range(mid, len(bars)):
+        if c[i] > up[i] and c[i - 1] <= up[i - 1]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] < up[j]}
+        elif c[i] < lo[i] and c[i - 1] >= lo[i - 1]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] > lo[j]}
+    return sig
+
+
+def s_rsi_trend_hold(bars, n=14, enter=55, leave=45, trend=50, atr_mult=2.0, max_bars=100):
+    """Long only: RSI(14) crosses above 55 while price is above the 50 EMA; exit when RSI drops under 45.
+    2 ATR stop, no profit target."""
+    c = [b[4] for b in bars]
+    r, t, a = rsi(c, n), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if r[i - 1] is not None and r[i - 1] <= enter < r[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: r[j] < leave}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
               "donchian_55": s_donchian_55, "rsi_revert_1h": s_rsi_revert_1h,
               "inside_bar_break": s_inside_bar_break, "weekly_open_bias": s_weekly_open_bias,
-              "macd_zero_cross": s_macd_zero_cross}
+              "macd_zero_cross": s_macd_zero_cross, "three_bar_reversal": s_three_bar_reversal,
+              "atr_channel_break": s_atr_channel_break, "rsi_trend_hold": s_rsi_trend_hold}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 

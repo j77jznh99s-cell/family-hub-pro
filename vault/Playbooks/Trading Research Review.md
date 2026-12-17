@@ -58,10 +58,10 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `inside_bar_break` (FAIL 2026-12-16): 1d inside bar, enter on a break of its high/low in the 200 EMA's direction; stop the other side, 2R
 - [x] `weekly_open_bias` (FAIL 2026-12-16): long only when price is above the week's open and the 1d 50 EMA; 1 ATR stop, 2R, 3-day time stop
 - [x] `macd_zero_cross` (FAIL 2026-12-16): MACD(12,26,9) line crosses zero in the 200 EMA's direction; 2 ATR stop, 3R target
-- [ ] `three_bar_reversal`: three lower closes then a close above the prior bar's high, above the 200 EMA; stop under the low, 2R
-- [ ] `atr_channel_break`: close beyond 50 EMA ± 2 ATR (Keltner-style), trend follow; exit back inside the channel
-- [ ] `volume_breakout`: 20-bar high close on 2x the 20-bar average volume; 1.5 ATR stop, 3R
-- [ ] `rsi_trend_hold`: long while RSI(14) > 55 and price above the 50 EMA; exit when RSI < 45; 2 ATR stop
+- [x] `three_bar_reversal` (FAIL 2026-12-17): three lower closes then a close above the prior bar's high, above the 200 EMA; stop under the low, 2R
+- [x] `atr_channel_break` (FAIL 2026-12-17): close beyond 50 EMA ± 2 ATR (Keltner-style), trend follow; exit back inside the channel
+- [ ] `volume_breakout` (needs a volume column in the bar data first; skipped 2026-12-17): 20-bar high close on 2x the 20-bar average volume; 1.5 ATR stop, 3R
+- [x] `rsi_trend_hold` (FAIL 2026-12-17): long while RSI(14) > 55 and price above the 50 EMA; exit when RSI < 45; 2 ATR stop
 - [ ] `btc_leads`: trade ETH/SOL only in the direction of BTC's 4h 21 EMA slope, using the bot's 9/21 cross
 - [ ] `gap_fill_1d`: daily open more than 1 ATR from the prior close, fade toward the prior close; 1 ATR stop
 - [ ] `ema_9_21_wider_stop`: the bot's rule with a 3 ATR stop and 2R target (tests whether its stops are too tight)
