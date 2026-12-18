@@ -289,13 +289,53 @@ def s_rsi_trend_hold(bars, n=14, enter=55, leave=45, trend=50, atr_mult=2.0, max
     return sig
 
 
+def s_ema_9_21_wider_stop(bars):
+    """The bot's 9/21 rule with a 3 ATR stop and a 2R target (tests whether its stops are too tight)."""
+    return s_ema_9_21(bars, atr_mult=3.0, target_r=2.0)
+
+
+def s_ma_ribbon(bars, atr_mult=1.5, target_r=2.0, max_bars=30):
+    """Stacked 10/20/50 EMAs (long: 10>20>50, short: 10<20<50); a bar dips to the 20 EMA and closes back on the
+    trend side of it. 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    e10, e20, e50, a = ema(c, 10), ema(c, 20), ema(c, 50), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(50, len(bars)):
+        if e10[i] > e20[i] > e50[i] and bars[i][3] <= e20[i] < c[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif e10[i] < e20[i] < e50[i] and bars[i][2] >= e20[i] > c[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_range_fade(bars, n=20, edge=0.1, flat=1.0, atr_mult=1.5, max_bars=20):
+    """Range fade: the 50 EMA is flat (moved less than 1 ATR over 20 bars) and the close sits in the outer 10% of the
+    prior 20-bar range (without breaking it); fade toward the range middle. 1.5 ATR stop."""
+    c = [b[4] for b in bars]
+    m, a = ema(c, 50), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(n, 50) + 1, len(bars)):
+        hi = max(b[2] for b in bars[i - n:i]); lo = min(b[3] for b in bars[i - n:i])
+        rng = hi - lo
+        if rng <= 0 or abs(m[i] - m[i - n]) >= flat * a[i]:
+            continue
+        mid = (hi + lo) / 2
+        stop = atr_mult * a[i]
+        if lo <= c[i] <= lo + edge * rng and (mid - c[i]) / stop >= 0.5:
+            sig[i] = {"side": 1, "stop_dist": stop, "target_r": (mid - c[i]) / stop, "max_bars": max_bars}
+        elif hi - edge * rng <= c[i] <= hi and (c[i] - mid) / stop >= 0.5:
+            sig[i] = {"side": -1, "stop_dist": stop, "target_r": (c[i] - mid) / stop, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
               "donchian_55": s_donchian_55, "rsi_revert_1h": s_rsi_revert_1h,
               "inside_bar_break": s_inside_bar_break, "weekly_open_bias": s_weekly_open_bias,
               "macd_zero_cross": s_macd_zero_cross, "three_bar_reversal": s_three_bar_reversal,
-              "atr_channel_break": s_atr_channel_break, "rsi_trend_hold": s_rsi_trend_hold}
+              "atr_channel_break": s_atr_channel_break, "rsi_trend_hold": s_rsi_trend_hold,
+              "ema_9_21_wider_stop": s_ema_9_21_wider_stop, "ma_ribbon": s_ma_ribbon, "range_fade": s_range_fade}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 

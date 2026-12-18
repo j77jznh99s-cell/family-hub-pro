@@ -195,6 +195,37 @@ class NewIdeas4(unittest.TestCase):
         self.assertTrue(callable(sig[0]["exit_on"]))
 
 
+class NewIdeas5(unittest.TestCase):
+    def test_wider_stop_changes_only_stop_and_target(self):
+        import math
+        base = [100 + 0.1 * i if i < 750 else 175 - 0.15 * (i - 750) for i in range(1500)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate([b + 4 * math.sin(i / 4) for i, b in enumerate(base)])]
+        std = [x for x in bt.s_ema_9_21(bars) if x]
+        wide = [x for x in bt.s_ema_9_21_wider_stop(bars) if x]
+        self.assertEqual(len(std), len(wide))
+        self.assertAlmostEqual(wide[0]["stop_dist"], 2 * std[0]["stop_dist"])
+        self.assertEqual(wide[0]["target_r"], 2.0)
+
+    def test_ma_ribbon_long_on_touch_of_20_ema(self):
+        closes = [100 + 0.5 * i for i in range(200)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        bars[150] = bar(150, 174, 175, 150, 176)       # low dips under the 20 EMA, closes back above it
+        sig = bt.s_ma_ribbon(bars)
+        self.assertEqual(sig[150]["side"], 1)
+        self.assertEqual(sig[150]["target_r"], 2.0)
+        self.assertTrue(all(x is None or x["side"] == 1 for x in sig))   # a steady uptrend has no short setups
+
+    def test_range_fade_long_at_range_low_targets_the_middle(self):
+        import math
+        bars = [bar(i, 100, 100.5 + 4.5 * math.sin(i / 3), 99.5 + 4.5 * math.sin(i / 3), 100 + 4.5 * math.sin(i / 3)) for i in range(120)]
+        bars.append(bar(120, 96, 96.2, 94.9, 95.4))        # close at the bottom of the range
+        sig = bt.s_range_fade(bars)
+        s = sig[120]
+        self.assertIsNotNone(s); self.assertEqual(s["side"], 1)
+        hi = max(b[2] for b in bars[100:120]); lo = min(b[3] for b in bars[100:120])
+        self.assertAlmostEqual(s["target_r"] * s["stop_dist"], (hi + lo) / 2 - 95.4)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

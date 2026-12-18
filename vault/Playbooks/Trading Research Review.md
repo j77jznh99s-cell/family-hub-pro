@@ -62,10 +62,10 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `atr_channel_break` (FAIL 2026-12-17): close beyond 50 EMA ± 2 ATR (Keltner-style), trend follow; exit back inside the channel
 - [ ] `volume_breakout` (needs a volume column in the bar data first; skipped 2026-12-17): 20-bar high close on 2x the 20-bar average volume; 1.5 ATR stop, 3R
 - [x] `rsi_trend_hold` (FAIL 2026-12-17): long while RSI(14) > 55 and price above the 50 EMA; exit when RSI < 45; 2 ATR stop
-- [ ] `btc_leads`: trade ETH/SOL only in the direction of BTC's 4h 21 EMA slope, using the bot's 9/21 cross
-- [ ] `gap_fill_1d`: daily open more than 1 ATR from the prior close, fade toward the prior close; 1 ATR stop
-- [ ] `ema_9_21_wider_stop`: the bot's rule with a 3 ATR stop and 2R target (tests whether its stops are too tight)
-- [ ] `ma_ribbon`: 10/20/50 EMAs stacked in order and price pulls back to the 20 EMA; 1.5 ATR stop, 2R
+- [ ] `btc_leads` (needs cross-symbol data in the backtester first; skipped 2026-12-18): trade ETH/SOL only in the direction of BTC's 4h 21 EMA slope, using the bot's 9/21 cross
+- [ ] `gap_fill_1d` (crypto has almost no daily-open gaps; skipped 2026-12-18, consider replacing): daily open more than 1 ATR from the prior close, fade toward the prior close; 1 ATR stop
+- [x] `ema_9_21_wider_stop` (FAIL 2026-12-18): the bot's rule with a 3 ATR stop and 2R target (tests whether its stops are too tight)
+- [x] `ma_ribbon` (FAIL 2026-12-18): 10/20/50 EMAs stacked in order and price pulls back to the 20 EMA; 1.5 ATR stop, 2R
 - [ ] `weekend_filter`: the best idea so far, with no entries Friday 20:00 to Sunday 20:00 UTC
-- [ ] `range_fade`: price at the 20-bar range edge, ADX-style trend filter weak (50 EMA flat); fade to the range middle
+- [x] `range_fade` (FAIL 2026-12-18): price at the 20-bar range edge, ADX-style trend filter weak (50 EMA flat); fade to the range middle
 - [ ] `momentum_rank`: each day go long only the strongest of BTC/ETH/SOL by 20-day return when above its 200 EMA; weekly rebalance
