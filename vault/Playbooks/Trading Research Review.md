@@ -66,6 +66,13 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [ ] `gap_fill_1d` (crypto has almost no daily-open gaps; skipped 2026-12-18, consider replacing): daily open more than 1 ATR from the prior close, fade toward the prior close; 1 ATR stop
 - [x] `ema_9_21_wider_stop` (FAIL 2026-12-18): the bot's rule with a 3 ATR stop and 2R target (tests whether its stops are too tight)
 - [x] `ma_ribbon` (FAIL 2026-12-18): 10/20/50 EMAs stacked in order and price pulls back to the 20 EMA; 1.5 ATR stop, 2R
-- [ ] `weekend_filter`: the best idea so far, with no entries Friday 20:00 to Sunday 20:00 UTC
+- [x] `weekend_filter` (FAIL 2026-12-19; run as `donchian_55` without weekend entries, the nearest miss so far): with no entries Friday 20:00 to Sunday 20:00 UTC
 - [x] `range_fade` (FAIL 2026-12-18): price at the 20-bar range edge, ADX-style trend filter weak (50 EMA flat); fade to the range middle
 - [ ] `momentum_rank`: each day go long only the strongest of BTC/ETH/SOL by 20-day return when above its 200 EMA; weekly rebalance
+- [x] `bollinger_revert` (main PASS but NOT confirmed 2026-12-19; fails the earlier window and 1d): close under Bollinger(20,2) lower band above the 200 EMA, exit at the 20-bar mean; 1.5 ATR stop, 3R cap
+- [x] `ema_50_200_cross` (main PASS but NOT confirmed 2026-12-19; earlier window fails the newest-30% test, 1d has 7 trades): 50/200 EMA cross, exit on cross back; 3 ATR stop
+- [ ] `rsi2_revert`: RSI(2) < 10 above the 200 EMA, exit when RSI(2) > 60 (Connors-style); 1.5 ATR stop
+- [ ] `chandelier_trend`: close at a 22-bar high, exit when the close falls under the 22-bar high minus 3 ATR; 3 ATR initial stop
+- [ ] `utc_open_range_break`: the first 4h bar of each UTC day sets a range; a later close beyond it the same day enters; stop at the other side, 2R
+- [ ] `fractal_break`: close beyond the last confirmed 5-bar swing high/low in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `rsi_revert_daily_filter`: `rsi_revert` entries only while 1d RSI(14) > 50 (long) or < 50 (short)

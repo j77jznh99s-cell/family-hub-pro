@@ -1,12 +1,32 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-19
+**Market (Binance spot, last close; inference marked):** a relief rally: all three are back above the 4h 50 EMA, ETH and SOL near the 4h 20-bar highs, but still well below the 1d 50 and 200 EMA. 4h RSI 61-68, 1d RSI 38-50. 4h ATR 2.1-2.7%.
+- BTC 47.2k (1d: 50EMA 57.9k, 200EMA 68.7k, RSI 38; 4h RSI 61), 4h 20-bar range 42.5k-47.5k.
+- ETH 1,563 (1d: 50EMA 1,724, 200EMA 2,052, RSI 50; 4h RSI 68), 4h range 1,305-1,590.
+- SOL 60.4 (1d: 50EMA 71.1, 200EMA 84.3, RSI 44; 4h RSI 68), 4h range 53.0-60.7.
+- Risk (inference): a bounce inside a downtrend; the bot's rule is long-capable only above the 200 EMA, so it stays short-biased or flat and gets squeezed if the rally extends.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 323 trades, avg -0.07R, PF 0.89, max DD 52.9R, newest 30% -0.16R/trade.
+
+**New ideas tested today: 3 (`weekend_filter` = `donchian_55` without weekend entries, `bollinger_revert`, `ema_50_200_cross`). Running count of ideas tried: 18 under the daily rule** (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (27 pass). With this many tries, a couple of main-window passes are expected by luck, hence the confirmation check.
+**Ideas that passed (main window AND confirmation): none.**
+**Passed the main gate but NOT confirmed (not shown, no notification):**
+| Idea | Main 4h 730d | Earlier 2y window (4h) | 1d |
+| --- | --- | --- | --- |
+| `bollinger_revert` | 230 trades, avg +0.24R, PF 1.56, DD 7.9R: PASS | avg -0.06R, PF 0.88, DD 19.3R: FAIL | 36 trades, avg +0.34R but newest 30% -0.11R: FAIL |
+| `ema_50_200_cross` | 53 trades, avg +1.81R, PF 4.05, DD 11.8R: PASS | 55 trades, avg +0.71R, PF 1.99, DD 13.7R, but newest 30% -0.07R: FAIL | only 7 trades: FAIL |
+`ema_50_200_cross` is worth watching but not trusting: few independent trades (BTC, ETH and SOL move together), a few big trends carry the result, and its newest-30% slice lost in the earlier window.
+**Tested, not shown:** `weekend_filter` (181 trades, avg +0.19R, PF 1.29, newest 30% +1.00R, but DD 25.4R vs 15R limit; the filter helps `donchian_55` slightly, PF 1.22 to 1.29).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-18
 **Market (Binance spot, last close; inference marked):** choppy under the 4h 50 EMA (ETH on it); all three far below the 4h and 1d 200 EMA. 1d RSI 30-39, 4h RSI 44-53. 4h ATR 2.3-2.7%.

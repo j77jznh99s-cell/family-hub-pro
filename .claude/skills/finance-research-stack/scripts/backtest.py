@@ -328,6 +328,55 @@ def s_range_fade(bars, n=20, edge=0.1, flat=1.0, atr_mult=1.5, max_bars=20):
     return sig
 
 
+def s_weekend_filter(bars):
+    """`donchian_55` with no entries from Friday 20:00 to Sunday 20:00 UTC (checked at the entry bar's open)."""
+    sig = s_donchian_55(bars)
+    for i, x in enumerate(sig):
+        if not x or i + 1 >= len(bars):
+            continue
+        ts = bars[i + 1][0]
+        wd, hour = ((ts // 86_400_000) + 3) % 7, (ts // 3_600_000) % 24     # Monday = 0
+        if (wd == 4 and hour >= 20) or wd == 5 or (wd == 6 and hour < 20):
+            sig[i] = None
+    return sig
+
+
+def s_bollinger_revert(bars, n=20, k=2.0, trend=200, atr_mult=1.5, target_r=3.0, max_bars=20):
+    """Bollinger(20, 2) reversion with the trend: close under the lower band while above the 200 EMA (long), mirror
+    for short; exit when the close returns to the 20-bar mean. 1.5 ATR stop, 3R cap."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    mean, sd = [None] * len(c), [None] * len(c)
+    for i in range(n - 1, len(c)):
+        w = c[i - n + 1:i + 1]
+        m = sum(w) / n
+        mean[i], sd[i] = m, (sum((x - m) ** 2 for x in w) / n) ** 0.5
+    sig = [None] * len(bars)
+    for i in range(max(trend, n), len(bars)):
+        if c[i] < mean[i] - k * sd[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] >= mean[j]}
+        elif c[i] > mean[i] + k * sd[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] <= mean[j]}
+    return sig
+
+
+def s_ema_50_200_cross(bars, fast=50, slow=200, atr_mult=3.0, max_bars=300):
+    """Golden/death cross: 50 EMA crosses the 200 EMA; exit on the cross back. 3 ATR stop, no profit target."""
+    c = [b[4] for b in bars]
+    f, s, a = ema(c, fast), ema(c, slow), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(slow, len(bars)):
+        if f[i - 1] <= s[i - 1] and f[i] > s[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: f[j] < s[j]}
+        elif f[i - 1] >= s[i - 1] and f[i] < s[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: f[j] > s[j]}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -335,7 +384,9 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "inside_bar_break": s_inside_bar_break, "weekly_open_bias": s_weekly_open_bias,
               "macd_zero_cross": s_macd_zero_cross, "three_bar_reversal": s_three_bar_reversal,
               "atr_channel_break": s_atr_channel_break, "rsi_trend_hold": s_rsi_trend_hold,
-              "ema_9_21_wider_stop": s_ema_9_21_wider_stop, "ma_ribbon": s_ma_ribbon, "range_fade": s_range_fade}
+              "ema_9_21_wider_stop": s_ema_9_21_wider_stop, "ma_ribbon": s_ma_ribbon, "range_fade": s_range_fade,
+              "weekend_filter": s_weekend_filter, "bollinger_revert": s_bollinger_revert,
+              "ema_50_200_cross": s_ema_50_200_cross}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 

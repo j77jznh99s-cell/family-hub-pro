@@ -226,6 +226,48 @@ class NewIdeas5(unittest.TestCase):
         self.assertAlmostEqual(s["target_r"] * s["stop_dist"], (hi + lo) / 2 - 95.4)
 
 
+class NewIdeas6(unittest.TestCase):
+    def test_weekend_filter_blocks_weekend_entries_only(self):
+        day = 86_400_000
+        monday0 = 144 * day                                   # epoch day 144 is a Monday
+        bars = []
+        for i in range(200):
+            t0 = monday0 + i * 14_400_000
+            bars.append((t0, 100.0, 101.0, 99.0, 100.0))
+        def breakout_at(k):
+            b = list(bars)
+            b[k] = (b[k][0], 100.0, 110.0, 100.0, 109.0)
+            return b
+        outcomes = set()
+        for k in (60 + 32, 60 + 59, 60 + 113):      # entry bars on a weekday, a weekend and another day
+            b = breakout_at(k)
+            ts = b[k + 1][0]
+            wd, hour = ((ts // day) + 3) % 7, (ts // 3_600_000) % 24      # Monday = 0
+            blocked = (wd == 4 and hour >= 20) or wd == 5 or (wd == 6 and hour < 20)
+            full, filt = bt.s_donchian_55(b), bt.s_weekend_filter(b)
+            self.assertIsNotNone(full[k])
+            self.assertEqual(filt[k] is None, blocked)
+            outcomes.add(blocked)
+        self.assertEqual(outcomes, {True, False})     # the test must exercise both a blocked and an allowed entry
+
+    def test_bollinger_revert_long_below_lower_band_in_uptrend(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[290] = bar(290, 186, 186.5, 170, 171)            # sharp drop under the lower band, still above 200 EMA
+        sig = bt.s_bollinger_revert(bars)
+        self.assertEqual(sig[290]["side"], 1)
+        self.assertTrue(callable(sig[290]["exit_on"]))
+        self.assertTrue(all(x is None or x["side"] == 1 for x in sig))
+
+    def test_ema_50_200_cross_up(self):
+        closes = [200 - 0.3 * i for i in range(300)] + [110 + 1.0 * k for k in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_ema_50_200_cross(bars)
+        longs = [i for i, x in enumerate(sig) if x and x["side"] == 1]
+        self.assertTrue(longs)
+        self.assertEqual(sig[longs[0]]["target_r"], 1000.0)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 
