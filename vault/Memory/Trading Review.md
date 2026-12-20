@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-20
+**Market (Binance spot, last close; inference marked):** relief bounce stalling around the 4h 50 EMA; still well below the 1d 50 and 200 EMA. 4h RSI 53-62, 1d RSI 37-49. 4h ATR 1.6-2.1%.
+- BTC 46.4k (1d: 50EMA 57.5k, 200EMA 68.6k, RSI 37; 4h RSI 53), 4h 20-bar range 43.8k-47.5k.
+- ETH 1,551 (1d: 50EMA 1,717, 200EMA 2,050, RSI 49; 4h RSI 62), 4h range 1,401-1,590.
+- SOL 59.9 (1d: 50EMA 70.7, 200EMA 84.2, RSI 43; 4h RSI 62), 4h range 54.7-60.7.
+- Risk (inference): the bounce has not reclaimed the 4h 200 EMA or any 1d average; a rejection here keeps the bot's short side active, a break up of the range highs would squeeze shorts.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 323 trades, avg -0.07R, PF 0.89, max DD 52.9R, newest 30% -0.15R/trade.
+
+**New ideas tested today: 3 (`rsi2_revert`, `chandelier_trend`, `utc_open_range_break`), all FAIL.** Running count of ideas tried: 21 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (30 pass).
+**Ideas that passed (main window AND confirmation): none.** (The two ideas that passed the main gate on 2026-12-19, `bollinger_revert` and `ema_50_200_cross`, are still unconfirmed.)
+**Tested, not shown:** `rsi2_revert` (650 trades, avg 0.00R, PF 1.01, DD 23.0R: no edge); `chandelier_trend` (188 trades, avg -0.02R, PF 0.96, DD 40.1R, though the newest 30% was +0.29R); `utc_open_range_break` (1,497 trades, avg -0.10R, PF 0.81, DD 155.9R: costs eat it).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check since none passed the main gate.
 
 ## 2026-12-19
 **Market (Binance spot, last close; inference marked):** a relief rally: all three are back above the 4h 50 EMA, ETH and SOL near the 4h 20-bar highs, but still well below the 1d 50 and 200 EMA. 4h RSI 61-68, 1d RSI 38-50. 4h ATR 2.1-2.7%.

@@ -377,6 +377,61 @@ def s_ema_50_200_cross(bars, fast=50, slow=200, atr_mult=3.0, max_bars=300):
     return sig
 
 
+def s_rsi2_revert(bars, trend=200, lo=10, hi=90, atr_mult=1.5, max_bars=20):
+    """Connors-style: RSI(2) under 10 while above the 200 EMA (long); over 90 while below it (short). Exit when RSI(2)
+    is back over 60 (long) / under 40 (short). 1.5 ATR stop, no profit target."""
+    c = [b[4] for b in bars]
+    r, t, a = rsi(c, 2), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if r[i] is None:
+            continue
+        if r[i] < lo and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: r[j] > 60}
+        elif r[i] > hi and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: r[j] < 40}
+    return sig
+
+
+def s_chandelier_trend(bars, n=22, atr_mult=3.0, max_bars=300):
+    """Long only: close above the prior 22-bar high; exit when the close falls under the 22-bar high minus 3 ATR
+    (chandelier exit). 3 ATR initial stop, no profit target."""
+    c = [b[4] for b in bars]
+    a = atr(bars)
+    sig = [None] * len(bars)
+
+    def chandelier(j):
+        return c[j] < max(b[2] for b in bars[j - n + 1:j + 1]) - atr_mult * a[j]
+
+    for i in range(max(n, 14), len(bars)):
+        if c[i] > max(b[2] for b in bars[i - n:i]):
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": chandelier}
+    return sig
+
+
+def s_utc_open_range_break(bars, target_r=2.0, max_bars=6):
+    """The first 4h bar of each UTC day (00:00) sets a range; the first later close beyond it that day enters. Stop at the
+    other side of the range, 2R target, one day max. Run on 4h data."""
+    sig = [None] * len(bars)
+    day, hi, lo, fired = None, None, None, False
+    for i, b in enumerate(bars):
+        d, hour = b[0] // 86_400_000, (b[0] // 3_600_000) % 24
+        if hour == 0:
+            day, hi, lo, fired = d, b[2], b[3], False
+            continue
+        if day != d or fired or hi is None:
+            continue
+        c = b[4]
+        if c > hi:
+            sig[i] = {"side": 1, "stop_dist": c - lo, "target_r": target_r, "max_bars": max_bars}; fired = True
+        elif c < lo:
+            sig[i] = {"side": -1, "stop_dist": hi - c, "target_r": target_r, "max_bars": max_bars}; fired = True
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -386,7 +441,8 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "atr_channel_break": s_atr_channel_break, "rsi_trend_hold": s_rsi_trend_hold,
               "ema_9_21_wider_stop": s_ema_9_21_wider_stop, "ma_ribbon": s_ma_ribbon, "range_fade": s_range_fade,
               "weekend_filter": s_weekend_filter, "bollinger_revert": s_bollinger_revert,
-              "ema_50_200_cross": s_ema_50_200_cross}
+              "ema_50_200_cross": s_ema_50_200_cross, "rsi2_revert": s_rsi2_revert,
+              "chandelier_trend": s_chandelier_trend, "utc_open_range_break": s_utc_open_range_break}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 

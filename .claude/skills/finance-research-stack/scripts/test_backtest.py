@@ -268,6 +268,46 @@ class NewIdeas6(unittest.TestCase):
         self.assertEqual(sig[longs[0]]["target_r"], 1000.0)
 
 
+class NewIdeas7(unittest.TestCase):
+    def test_rsi2_revert_long_after_sharp_dip_in_uptrend(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        for k, c in zip((290, 291, 292), (183, 180, 177)):      # a quick 3-bar drop, still above the 200 EMA
+            bars[k] = bar(k, c + 3, c + 3.5, c - 0.5, c)
+        sig = bt.s_rsi2_revert(bars)
+        dips = [i for i in (290, 291, 292) if sig[i]]
+        self.assertTrue(dips and all(sig[i]["side"] == 1 for i in dips))
+        self.assertTrue(sig[dips[0]]["exit_on"](299))             # RSI(2) is back above 60 after the recovery
+        self.assertTrue(all(x is None or x["side"] == 1 for x in sig))
+
+    def test_chandelier_breakout_then_exit_on_drop(self):
+        bars = [bar(i, 100, 101, 99, 100) for i in range(60)]
+        bars.append(bar(60, 100, 106, 100, 105))                # close above the prior 22-bar high
+        bars += [bar(61 + k, 105 + k, 106 + k, 104 + k, 105.5 + k) for k in range(8)]
+        bars.append(bar(69, 113, 113, 95, 96))                  # collapse under the chandelier line
+        sig = bt.s_chandelier_trend(bars)
+        self.assertEqual(sig[60]["side"], 1)
+        self.assertFalse(sig[60]["exit_on"](65)); self.assertTrue(sig[60]["exit_on"](69))
+        self.assertIsNone(sig[30])
+
+    def test_utc_open_range_break_once_per_day_stop_at_far_side(self):
+        day = 86_400_000
+        base = 144 * day
+        bars = []
+        for d in range(3):
+            for h in range(6):
+                t0 = base + d * day + h * 14_400_000
+                bars.append((t0, 100.0, 101.0, 99.0, 100.0))
+        bars[1] = (bars[1][0], 100.0, 104.0, 100.0, 103.0)       # day 0: close above the 00:00 bar's high
+        bars[2] = (bars[2][0], 103.0, 106.0, 102.0, 105.0)       # day 0: a second break must not signal again
+        bars[7] = (bars[7][0], 100.0, 100.5, 96.0, 97.0)         # day 1: close below the range low
+        sig = bt.s_utc_open_range_break(bars)
+        self.assertEqual(sig[1]["side"], 1); self.assertAlmostEqual(sig[1]["stop_dist"], 103 - 99)
+        self.assertIsNone(sig[2])
+        self.assertEqual(sig[7]["side"], -1); self.assertAlmostEqual(sig[7]["stop_dist"], 101 - 97)
+        self.assertEqual(sig[1]["target_r"], 2.0)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 
