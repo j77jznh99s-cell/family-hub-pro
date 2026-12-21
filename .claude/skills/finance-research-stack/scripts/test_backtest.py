@@ -308,6 +308,38 @@ class NewIdeas7(unittest.TestCase):
         self.assertEqual(sig[1]["target_r"], 2.0)
 
 
+class NewIdeas8(unittest.TestCase):
+    def test_fractal_break_long_above_confirmed_swing_high(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[250] = bar(250, 175, 190, 175, 176)               # swing high 190 (its neighbours are all lower)
+        bars[251] = bar(251, 176, 177, 174, 175)
+        bars[252] = bar(252, 175, 177, 174, 176)               # confirmed here (two bars later)
+        bars[253] = bar(253, 176, 192, 175, 191)               # first close above the swing high
+        sig = bt.s_fractal_break(bars)
+        self.assertEqual(sig[253]["side"], 1)
+        self.assertIsNone(sig[252])
+        self.assertEqual(sig[253]["target_r"], 2.0)
+
+    def test_rsi_revert_daily_filter_only_removes_signals(self):
+        import math
+        closes = [100 + 6 * math.sin(i / 20) + 3 * math.sin(i / 2.3) + 0.1 * i for i in range(2400)]
+        bars = [(i * 14_400_000, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        base, filt = bt.s_rsi_revert(bars), bt.s_rsi_revert_daily_filter(bars)
+        self.assertTrue(any(base))
+        for b, f in zip(base, filt):
+            self.assertTrue(f is None or f is b or f == b)
+        self.assertLess(sum(1 for f in filt if f), sum(1 for b in base if b))     # the daily RSI filter removes some
+
+    def test_range_thrust_long_on_wide_bar_closing_high(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 184, 194, 183, 193.5)             # range 11 vs about 1 average, closes in the top 5%
+        sig = bt.s_range_thrust(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertTrue(all(x is None or x["side"] == 1 for x in sig))
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

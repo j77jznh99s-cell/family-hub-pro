@@ -74,5 +74,10 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `rsi2_revert` (FAIL 2026-12-20): RSI(2) < 10 above the 200 EMA, exit when RSI(2) > 60 (Connors-style); 1.5 ATR stop
 - [x] `chandelier_trend` (FAIL 2026-12-20): close at a 22-bar high, exit when the close falls under the 22-bar high minus 3 ATR; 3 ATR initial stop
 - [x] `utc_open_range_break` (FAIL 2026-12-20): the first 4h bar of each UTC day sets a range; a later close beyond it the same day enters; stop at the other side, 2R
-- [ ] `fractal_break`: close beyond the last confirmed 5-bar swing high/low in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `rsi_revert_daily_filter`: `rsi_revert` entries only while 1d RSI(14) > 50 (long) or < 50 (short)
+- [x] `fractal_break` (FAIL 2026-12-21): close beyond the last confirmed 5-bar swing high/low in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `rsi_revert_daily_filter` (FAIL 2026-12-21): `rsi_revert` entries only while 1d RSI(14) > 50 (long) or < 50 (short)
+- [x] `range_thrust` (FAIL 2026-12-21): a bar with range over 2x the prior 20-bar average closing in its top (bottom) 20%, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `inside_bar_break_4h`: `inside_bar_break` on 4h bars (it had only 87 trades on 1d)
+- [ ] `bollinger_squeeze_break`: Bollinger(20,2) width at a 60-bar low, then a close outside the band in the 200 EMA's direction; 1.5 ATR stop, 3R
+- [ ] `ema_slope_flip`: 21 EMA slope turns up (down) while price is above (below) the 200 EMA; 2 ATR stop, 2R
+- [ ] `daily_prior_high_break`: 1d close above the prior day's high in the 200 EMA's direction; 1.5 ATR stop, 2R

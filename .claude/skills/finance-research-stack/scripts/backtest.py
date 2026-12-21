@@ -432,6 +432,65 @@ def s_utc_open_range_break(bars, target_r=2.0, max_bars=6):
     return sig
 
 
+def s_fractal_break(bars, trend=200, atr_mult=1.5, target_r=2.0, max_bars=30):
+    """Close beyond the last confirmed 5-bar swing high (long) / low (short), in the 200 EMA's direction. A swing is
+    confirmed two bars after it forms. 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    last_hi = last_lo = None
+    for i in range(4, len(bars)):
+        k = i - 2
+        if all(bars[k][2] > bars[j][2] for j in (k - 2, k - 1, k + 1, k + 2)):
+            last_hi = bars[k][2]
+        if all(bars[k][3] < bars[j][3] for j in (k - 2, k - 1, k + 1, k + 2)):
+            last_lo = bars[k][3]
+        if i < trend:
+            continue
+        if last_hi is not None and c[i] > last_hi >= c[i - 1] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif last_lo is not None and c[i] < last_lo <= c[i - 1] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_rsi_revert_daily_filter(bars):
+    """`rsi_revert` (4h) keeping only entries that agree with the previous completed day's RSI(14): longs when it is
+    above 50, shorts when it is below 50."""
+    day = [b[0] // 86_400_000 for b in bars]
+    daily_close, order = {}, []
+    for b, d in zip(bars, day):
+        if d not in daily_close:
+            order.append(d)
+        daily_close[d] = b[4]
+    r = rsi([daily_close[d] for d in order])
+    prev = {d: (r[i - 1] if i >= 1 else None) for i, d in enumerate(order)}   # RSI as of the previous completed day
+    sig = s_rsi_revert(bars)
+    for i, x in enumerate(sig):
+        p = prev[day[i]]
+        if x and (p is None or (x["side"] == 1 and p <= 50) or (x["side"] == -1 and p >= 50)):
+            sig[i] = None
+    return sig
+
+
+def s_range_thrust(bars, n=20, mult=2.0, trend=200, atr_mult=1.5, target_r=2.0, max_bars=12):
+    """Momentum thrust: a bar whose range is over 2x the prior 20-bar average and closes in its top (bottom) 20%, in the
+    200 EMA's direction. 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    rng = [b[2] - b[3] for b in bars]
+    sig = [None] * len(bars)
+    for i in range(max(trend, n), len(bars)):
+        avg = sum(rng[i - n:i]) / n
+        if avg <= 0 or rng[i] <= mult * avg:
+            continue
+        if c[i] >= bars[i][3] + 0.8 * rng[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] <= bars[i][3] + 0.2 * rng[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -442,7 +501,9 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "ema_9_21_wider_stop": s_ema_9_21_wider_stop, "ma_ribbon": s_ma_ribbon, "range_fade": s_range_fade,
               "weekend_filter": s_weekend_filter, "bollinger_revert": s_bollinger_revert,
               "ema_50_200_cross": s_ema_50_200_cross, "rsi2_revert": s_rsi2_revert,
-              "chandelier_trend": s_chandelier_trend, "utc_open_range_break": s_utc_open_range_break}
+              "chandelier_trend": s_chandelier_trend, "utc_open_range_break": s_utc_open_range_break,
+              "fractal_break": s_fractal_break, "rsi_revert_daily_filter": s_rsi_revert_daily_filter,
+              "range_thrust": s_range_thrust}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 
