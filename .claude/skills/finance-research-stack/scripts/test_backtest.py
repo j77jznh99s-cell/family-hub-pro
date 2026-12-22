@@ -340,6 +340,41 @@ class NewIdeas8(unittest.TestCase):
         self.assertTrue(all(x is None or x["side"] == 1 for x in sig))
 
 
+class NewIdeas9(unittest.TestCase):
+    def test_inside_bar_break_4h_matches_1d_logic(self):
+        base = [bar(i, 100 + 0.5 * i, 101 + 0.5 * i, 99 + 0.5 * i, 100 + 0.5 * i) for i in range(260)]
+        base[255] = bar(255, 230, 240, 220, 235)
+        base[256] = bar(256, 232, 236, 225, 233)
+        base[257] = bar(257, 233, 245, 232, 242)
+        self.assertEqual(bt.s_inside_bar_break_4h(base), bt.s_inside_bar_break(base))
+        self.assertNotIn("inside_bar_break_4h", bt.STRATEGY_INTERVAL)      # runs on the default 4h bars
+
+    def test_bollinger_squeeze_break_after_quiet_spell(self):
+        import math
+        closes = [100 + 0.2 * i + 3 * math.sin(i / 3) for i in range(260)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        for k in range(200, 250):                                # a quiet spell: the band width falls to a low
+            c = 100 + 0.2 * 200 + 0.02 * (k - 200)
+            bars[k] = bar(k, c, c + 0.2, c - 0.2, c)
+        bars[250] = bar(250, 140, 150, 140, 149)                 # a close far above the upper band
+        sig = bt.s_bollinger_squeeze_break(bars)
+        self.assertEqual(sig[250]["side"], 1)
+        self.assertEqual(sig[250]["target_r"], 3.0)
+        self.assertIsNone(sig[210])
+
+    def test_ema_slope_flip_long_when_slope_turns_up_above_200(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        for k in range(250, 256):
+            closes[k] = closes[249] - 2 * (k - 249)              # a dip makes the 21 EMA slope down
+        for k in range(256, 300):
+            closes[k] = closes[255] + 1.5 * (k - 255)            # then a rally turns it up again
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_ema_slope_flip(bars)
+        flips = [i for i in range(250, 300) if sig[i] and sig[i]["side"] == 1]
+        self.assertTrue(flips)
+        self.assertEqual(sig[flips[0]]["target_r"], 2.0)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

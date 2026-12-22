@@ -491,6 +491,47 @@ def s_range_thrust(bars, n=20, mult=2.0, trend=200, atr_mult=1.5, target_r=2.0, 
     return sig
 
 
+def s_inside_bar_break_4h(bars):
+    """`inside_bar_break` unchanged, on 4h bars for more trades (the stop is the other side of the inside bar, 2R)."""
+    return s_inside_bar_break(bars)
+
+
+def s_bollinger_squeeze_break(bars, n=20, k=2.0, look=60, recent=5, trend=200, atr_mult=1.5, target_r=3.0, max_bars=30):
+    """Bollinger(20,2) width at a 60-bar low within the last 5 bars, then a close outside the band in the 200 EMA's
+    direction. 1.5 ATR stop, 3R target."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    mean, sd, width = [None] * len(c), [None] * len(c), [None] * len(c)
+    for i in range(n - 1, len(c)):
+        w = c[i - n + 1:i + 1]
+        m = sum(w) / n
+        mean[i], sd[i] = m, (sum((x - m) ** 2 for x in w) / n) ** 0.5
+        width[i] = 2 * k * sd[i] / m
+    sig = [None] * len(bars)
+    for i in range(max(trend, n + look), len(bars)):
+        if not any(width[j] <= min(width[j - look + 1:j + 1]) for j in range(i - recent, i)):
+            continue
+        if c[i] > mean[i] + k * sd[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < mean[i] - k * sd[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_ema_slope_flip(bars, n=21, trend=200, atr_mult=2.0, target_r=2.0, max_bars=30):
+    """The 21 EMA's slope turns up (down) while price is above (below) the 200 EMA. 2 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    e, t, a = ema(c, n), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(trend, 3), len(bars)):
+        up_now, up_prev = e[i] - e[i - 1] > 0, e[i - 1] - e[i - 2] > 0
+        if up_now and not up_prev and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif not up_now and up_prev and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -503,7 +544,8 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "ema_50_200_cross": s_ema_50_200_cross, "rsi2_revert": s_rsi2_revert,
               "chandelier_trend": s_chandelier_trend, "utc_open_range_break": s_utc_open_range_break,
               "fractal_break": s_fractal_break, "rsi_revert_daily_filter": s_rsi_revert_daily_filter,
-              "range_thrust": s_range_thrust}
+              "range_thrust": s_range_thrust, "inside_bar_break_4h": s_inside_bar_break_4h,
+              "bollinger_squeeze_break": s_bollinger_squeeze_break, "ema_slope_flip": s_ema_slope_flip}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
 
 
