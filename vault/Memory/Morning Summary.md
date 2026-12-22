@@ -8,6 +8,28 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-22
+
+**Done overnight/today**
+- Market went sideways/choppy just under the 4h 50 EMA (BTC 45.4k, ETH 1,472, SOL 57.4), still well below the 200 EMA.
+- Trading review tried 3 more backlog ideas (`inside_bar_break_4h`, `bollinger_squeeze_break`, `ema_slope_flip`) — all failed.
+- The bot's own `ema_9_21` rule still FAILS, now **18 days running**. `STRATEGY.md` untouched. 27 backlog ideas tried, still none confirmed.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Still waiting on your call on the `donchian_55` near-miss and the bot's rule failing its backtest (18 days) — see [[Trading Review]].
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing 3 more backlog ideas. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-21
 
 **Done overnight/today**
