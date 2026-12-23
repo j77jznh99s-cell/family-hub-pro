@@ -80,8 +80,11 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `inside_bar_break_4h` (FAIL 2026-12-22): `inside_bar_break` on 4h bars (it had only 87 trades on 1d)
 - [x] `bollinger_squeeze_break` (FAIL 2026-12-22): Bollinger(20,2) width at a 60-bar low, then a close outside the band in the 200 EMA's direction; 1.5 ATR stop, 3R
 - [x] `ema_slope_flip` (FAIL 2026-12-22): 21 EMA slope turns up (down) while price is above (below) the 200 EMA; 2 ATR stop, 2R
-- [ ] `daily_prior_high_break`: 1d close above the prior day's high in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `stoch_cross`: Stochastic(14,3) %K crosses up through 20 (down through 80) in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `ema_9_21_daily_trend_filter`: the bot's rule, only when the 1d close agrees with the 1d 50 EMA (long above, short below); same stops
+- [x] `daily_prior_high_break` (main PASS but NOT confirmed 2026-12-23; earlier window fails): 1d close above the prior day's high in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `stoch_cross` (FAIL 2026-12-23): Stochastic(14,3) %K crosses up through 20 (down through 80) in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `ema_9_21_daily_trend_filter` (FAIL 2026-12-23): the bot's rule, only when the 1d close agrees with the 1d 50 EMA (long above, short below); same stops
 - [ ] `higher_low_structure`: two rising 5-bar swing lows in a row, then a close above the last swing high; 1.5 ATR stop, 2R (mirror for short)
 - [ ] `atr_expansion_pullback`: ATR% above 1.5x its 50-bar average, then a pullback to the 21 EMA that closes back in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `donchian_20_1d`: `donchian_20` breakout on 1d bars instead of 4h
+- [ ] `macd_signal_cross`: MACD(12,26,9) line crosses its signal line below zero above the 200 EMA (mirror for short); 2 ATR stop, 2R
+- [ ] `wick_reversal`: a bar at a 20-bar low with a lower wick over 2x its body, closing above the 200 EMA; stop under the wick, 2R (mirror for short)

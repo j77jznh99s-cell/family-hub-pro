@@ -532,6 +532,60 @@ def s_ema_slope_flip(bars, n=21, trend=200, atr_mult=2.0, target_r=2.0, max_bars
     return sig
 
 
+def s_daily_prior_high_break(bars, trend=200, atr_mult=1.5, target_r=2.0, max_bars=10):
+    """1d close above the prior day's high (below its low), in the 200 EMA's direction. 1.5 ATR stop, 2R target.
+    Run on 1d data."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if c[i] > bars[i - 1][2] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < bars[i - 1][3] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_stoch_cross(bars, n=14, smooth=3, lo=20, hi=80, trend=200, atr_mult=1.5, target_r=2.0, max_bars=20):
+    """Slow stochastic(14,3) %K crosses up through 20 (down through 80), in the 200 EMA's direction. 1.5 ATR stop,
+    2R target."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    raw = [None] * len(bars)
+    for i in range(n - 1, len(bars)):
+        hh = max(b[2] for b in bars[i - n + 1:i + 1]); ll = min(b[3] for b in bars[i - n + 1:i + 1])
+        raw[i] = 100 * (c[i] - ll) / (hh - ll) if hh > ll else 50.0
+    k = [None] * len(bars)
+    for i in range(n + smooth - 2, len(bars)):
+        k[i] = sum(raw[i - smooth + 1:i + 1]) / smooth
+    sig = [None] * len(bars)
+    for i in range(max(trend, n + smooth), len(bars)):
+        if k[i - 1] < lo <= k[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif k[i - 1] > hi >= k[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_ema_9_21_daily_trend_filter(bars, n=50):
+    """The bot's 4h 9/21 rule, keeping longs only when the previous completed day closed above the 1d 50 EMA and shorts
+    only when it closed below."""
+    day = [b[0] // 86_400_000 for b in bars]
+    daily_close, order = {}, []
+    for b, d in zip(bars, day):
+        if d not in daily_close:
+            order.append(d)
+        daily_close[d] = b[4]
+    closes = [daily_close[d] for d in order]
+    e = ema(closes, n)
+    bias = {d: (None if i <= n else (1 if closes[i - 1] > e[i - 1] else -1)) for i, d in enumerate(order)}
+    sig = s_ema_9_21(bars)
+    for i, x in enumerate(sig):
+        if x and bias[day[i]] != x["side"]:
+            sig[i] = None
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -545,8 +599,10 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "chandelier_trend": s_chandelier_trend, "utc_open_range_break": s_utc_open_range_break,
               "fractal_break": s_fractal_break, "rsi_revert_daily_filter": s_rsi_revert_daily_filter,
               "range_thrust": s_range_thrust, "inside_bar_break_4h": s_inside_bar_break_4h,
-              "bollinger_squeeze_break": s_bollinger_squeeze_break, "ema_slope_flip": s_ema_slope_flip}
-STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d"}  # strategies that always need a specific bar size
+              "bollinger_squeeze_break": s_bollinger_squeeze_break, "ema_slope_flip": s_ema_slope_flip, "daily_prior_high_break": s_daily_prior_high_break,
+              "stoch_cross": s_stoch_cross, "ema_9_21_daily_trend_filter": s_ema_9_21_daily_trend_filter}
+STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
+                     "daily_prior_high_break": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------

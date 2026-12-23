@@ -375,6 +375,39 @@ class NewIdeas9(unittest.TestCase):
         self.assertEqual(sig[flips[0]]["target_r"], 2.0)
 
 
+class NewIdeas10(unittest.TestCase):
+    def test_daily_prior_high_break(self):
+        self.assertEqual(bt.STRATEGY_INTERVAL["daily_prior_high_break"], "1d")
+        closes = [100 + 0.3 * i for i in range(260)]
+        bars = [bar(i, c, c + 0.1, c - 0.1, c) for i, c in enumerate(closes)]   # every close beats the prior high
+        sig = bt.s_daily_prior_high_break(bars)
+        self.assertEqual(sig[250]["side"], 1)
+        self.assertIsNone(sig[100])
+        flat = [bar(i, 100, 101, 99, 100) for i in range(260)]
+        self.assertFalse(any(bt.s_daily_prior_high_break(flat)))
+
+    def test_stoch_cross_long_after_dip_in_uptrend(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        for k in range(270, 278):
+            closes[k] = closes[269] - 2 * (k - 269)              # dip pushes %K under 20
+        for k in range(278, 300):
+            closes[k] = closes[277] + 2 * (k - 277)              # recovery crosses back up
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_stoch_cross(bars)
+        longs = [i for i in range(278, 300) if sig[i] and sig[i]["side"] == 1]
+        self.assertEqual(len(longs), 1)
+
+    def test_daily_trend_filter_drops_signals_against_the_daily_bias(self):
+        import math
+        base = [100 + 0.1 * i if i < 900 else 190 - 0.15 * (i - 900) for i in range(1800)]
+        bars = [(i * 14_400_000, c, c + 1, c - 1, c) for i, c in enumerate([b + 4 * math.sin(i / 4) for i, b in enumerate(base)])]
+        full, filt = bt.s_ema_9_21(bars), bt.s_ema_9_21_daily_trend_filter(bars)
+        self.assertLess(sum(1 for x in filt if x), sum(1 for x in full if x))
+        for f, x in zip(filt, full):
+            if f:
+                self.assertEqual(f["side"], x["side"])
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

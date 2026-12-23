@@ -1,12 +1,27 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-23
+**Market (Binance spot, last close; inference marked):** a small bounce back above the 4h 50 EMA on all three, still below the 4h 200 EMA and far below the 1d averages. 4h RSI 54-58, 1d RSI 42-48. 4h ATR 2.2-2.5%.
+- BTC 47.3k (1d: 50EMA 56.3k, 200EMA 68.0k, RSI 42; 4h RSI 58), 4h 20-bar range 44.5k-49.6k.
+- ETH 1,523 (1d: 50EMA 1,694, 200EMA 2,034, RSI 48; 4h RSI 54), 4h range 1,446-1,585.
+- SOL 59.2 (1d: 50EMA 69.3, 200EMA 83.5, RSI 43; 4h RSI 54), 4h range 56.3-62.5.
+- Risk (inference): a bounce inside a downtrend; the 4h 200 EMA (BTC 51.9k, ETH 1,572, SOL 63.4) is the level where it would stall or flip, and a cross rule can buy late into it.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 324 trades, avg -0.08R, PF 0.88, max DD 52.9R, newest 30% -0.17R/trade.
+
+**New ideas tested today: 3 (`daily_prior_high_break`, `stoch_cross`, `ema_9_21_daily_trend_filter`). Running count of ideas tried: 30 under the daily rule** (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (39 pass).
+**Ideas that passed (main window AND confirmation): none.**
+**Passed the main gate but NOT confirmed (not shown, no notification):** `daily_prior_high_break` (1d): main 161 trades, avg +0.09R, PF 1.18, DD 14.8R (just under 15R); earlier 2-year window 164 trades, avg +0.11R, PF 1.24, but DD 17.9R and newest 30% -0.07R: FAIL. It already runs on 1d, so only the earlier window is an independent check.
+**Tested, not shown:** `stoch_cross` (323 trades, avg +0.07R, PF 1.12, but DD 19.8R); `ema_9_21_daily_trend_filter` (269 trades, avg -0.04R, PF 0.94, DD 44.6R: the daily filter does not rescue the bot's rule).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-22
 **Market (Binance spot, last close; inference marked):** sideways just under the 4h 50 EMA and far below the 4h and 1d 200 EMA; 4h RSI 45-47, 1d RSI 35-43. 4h ATR 1.9-2.4%.
