@@ -586,6 +586,52 @@ def s_ema_9_21_daily_trend_filter(bars, n=50):
     return sig
 
 
+def s_higher_low_structure(bars, atr_mult=1.5, target_r=2.0, max_bars=30):
+    """Two rising 5-bar swing lows, then a close above the last swing high (long); two falling swing highs, then a close
+    below the last swing low (short). A swing is confirmed two bars after it forms. 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    a = atr(bars)
+    sig = [None] * len(bars)
+    highs, lows = [], []
+    for i in range(4, len(bars)):
+        k = i - 2
+        if all(bars[k][2] > bars[j][2] for j in (k - 2, k - 1, k + 1, k + 2)):
+            highs = (highs + [bars[k][2]])[-2:]
+        if all(bars[k][3] < bars[j][3] for j in (k - 2, k - 1, k + 1, k + 2)):
+            lows = (lows + [bars[k][3]])[-2:]
+        if i < 14:
+            continue
+        if len(lows) == 2 and lows[1] > lows[0] and highs and c[i] > highs[-1] >= c[i - 1]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif len(highs) == 2 and highs[1] < highs[0] and lows and c[i] < lows[-1] <= c[i - 1]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_atr_expansion_pullback(bars, look=50, mult=1.5, recent=10, fast=21, trend=200, atr_mult=1.5, target_r=2.0,
+                             max_bars=30):
+    """ATR% went over 1.5x its prior 50-bar average within the last 10 bars, then a bar dips to the 21 EMA and closes
+    back on the 200 EMA's side of it. 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    f, t, a = ema(c, fast), ema(c, trend), atr(bars)
+    pct = [x / y for x, y in zip(a, c)]
+    hot = [i >= look and pct[i] > mult * sum(pct[i - look:i]) / look for i in range(len(bars))]
+    sig = [None] * len(bars)
+    for i in range(max(trend, look + recent), len(bars)):
+        if not any(hot[i - recent:i]):
+            continue
+        if c[i] > t[i] and bars[i][3] <= f[i] < c[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < t[i] and bars[i][2] >= f[i] > c[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_donchian_20_1d(bars):
+    """`donchian_20` unchanged, on 1d bars."""
+    return s_donchian_20(bars)
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -600,9 +646,11 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "fractal_break": s_fractal_break, "rsi_revert_daily_filter": s_rsi_revert_daily_filter,
               "range_thrust": s_range_thrust, "inside_bar_break_4h": s_inside_bar_break_4h,
               "bollinger_squeeze_break": s_bollinger_squeeze_break, "ema_slope_flip": s_ema_slope_flip, "daily_prior_high_break": s_daily_prior_high_break,
-              "stoch_cross": s_stoch_cross, "ema_9_21_daily_trend_filter": s_ema_9_21_daily_trend_filter}
+              "stoch_cross": s_stoch_cross, "ema_9_21_daily_trend_filter": s_ema_9_21_daily_trend_filter,
+              "higher_low_structure": s_higher_low_structure, "atr_expansion_pullback": s_atr_expansion_pullback,
+              "donchian_20_1d": s_donchian_20_1d}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
-                     "daily_prior_high_break": "1d"}  # strategies that always need a specific bar size
+                     "daily_prior_high_break": "1d", "donchian_20_1d": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------

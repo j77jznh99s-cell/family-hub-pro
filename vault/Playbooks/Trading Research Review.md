@@ -83,8 +83,12 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `daily_prior_high_break` (main PASS but NOT confirmed 2026-12-23; earlier window fails): 1d close above the prior day's high in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [x] `stoch_cross` (FAIL 2026-12-23): Stochastic(14,3) %K crosses up through 20 (down through 80) in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [x] `ema_9_21_daily_trend_filter` (FAIL 2026-12-23): the bot's rule, only when the 1d close agrees with the 1d 50 EMA (long above, short below); same stops
-- [ ] `higher_low_structure`: two rising 5-bar swing lows in a row, then a close above the last swing high; 1.5 ATR stop, 2R (mirror for short)
-- [ ] `atr_expansion_pullback`: ATR% above 1.5x its 50-bar average, then a pullback to the 21 EMA that closes back in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `donchian_20_1d`: `donchian_20` breakout on 1d bars instead of 4h
+- [x] `higher_low_structure` (FAIL 2026-12-24): two rising 5-bar swing lows in a row, then a close above the last swing high; 1.5 ATR stop, 2R (mirror for short)
+- [x] `atr_expansion_pullback` (FAIL 2026-12-24): ATR% above 1.5x its 50-bar average, then a pullback to the 21 EMA that closes back in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `donchian_20_1d` (main PASS but NOT confirmed; earlier window DD 18.3R 2026-12-24): `donchian_20` breakout on 1d bars instead of 4h
 - [ ] `macd_signal_cross`: MACD(12,26,9) line crosses its signal line below zero above the 200 EMA (mirror for short); 2 ATR stop, 2R
 - [ ] `wick_reversal`: a bar at a 20-bar low with a lower wick over 2x its body, closing above the 200 EMA; stop under the wick, 2R (mirror for short)
+- [ ] `donchian_20_trend_filter`: `donchian_20` (4h) only in the 200 EMA's direction
+- [ ] `outside_bar_trend`: a bar that engulfs the prior bar's range and closes in its top (bottom) quarter, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `close_streak_momentum`: four higher closes in a row above the 200 EMA (mirror for short); 1.5 ATR stop, 2R
+- [ ] `ema_9_21_session`: the bot's rule with entries only 12:00-20:00 UTC

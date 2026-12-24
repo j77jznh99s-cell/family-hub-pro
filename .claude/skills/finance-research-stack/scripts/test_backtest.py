@@ -408,6 +408,34 @@ class NewIdeas10(unittest.TestCase):
                 self.assertEqual(f["side"], x["side"])
 
 
+class NewIdeas11(unittest.TestCase):
+    def test_higher_low_structure_long(self):
+        bars = [bar(i, 100, 101, 99, 100) for i in range(60)]
+        bars[20] = bar(20, 100, 101, 90, 100)          # first swing low
+        bars[30] = bar(30, 100, 101, 94, 100)          # higher swing low
+        bars[40] = bar(40, 100, 108, 99, 100)          # swing high at 108
+        bars[45] = bar(45, 101, 111, 100, 110)         # close above it
+        sig = bt.s_higher_low_structure(bars)
+        self.assertEqual(sig[45]["side"], 1)
+        self.assertIsNone(sig[44])
+        self.assertEqual(sig[45]["target_r"], 2.0)
+
+    def test_atr_expansion_pullback_long(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        for k in range(270, 274):                       # wide bars: ATR% jumps well above its 50-bar average
+            bars[k] = bar(k, closes[k], closes[k] + 8, closes[k] - 8, closes[k])
+        bars[276] = bar(276, closes[276], closes[276] + 0.5, closes[276] - 12, closes[276])  # dips to the 21 EMA
+        sig = bt.s_atr_expansion_pullback(bars)
+        self.assertEqual(sig[276]["side"], 1)
+        self.assertIsNone(sig[250])
+
+    def test_donchian_20_1d_is_donchian_20_on_1d(self):
+        bars = [bar(i, 100 + i, 101 + i, 99 + i, 100.5 + i) for i in range(80)]
+        self.assertEqual(bt.s_donchian_20_1d(bars), bt.s_donchian_20(bars))
+        self.assertEqual(bt.STRATEGY_INTERVAL["donchian_20_1d"], "1d")
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

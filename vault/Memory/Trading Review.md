@@ -1,12 +1,27 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-24
+**Market (Binance spot, last close; inference marked):** the bounce continues: all three above the 4h 50 EMA, ETH and SOL testing the 4h 200 EMA, BTC below it; all still well under the 1d averages. 4h RSI 60-63, 1d RSI 45-51. 4h ATR 2.0-2.2%.
+- BTC 48.3k (1d: 50EMA 55.9k, 200EMA 67.6k, RSI 45; 4h 200EMA 51.3k), 4h 20-bar range 44.5k-49.6k.
+- ETH 1,563 (1d: 50EMA 1,689, 200EMA 2,022, RSI 51; 4h 200EMA 1,560), 4h range 1,446-1,585.
+- SOL 60.6 (1d: 50EMA 69.0, 200EMA 83.1, RSI 47; 4h 200EMA 62.8), 4h range 56.3-62.5.
+- Risk (inference): price is at the 4h 200 EMA, where the bot's trend filter flips; expect whipsaw entries on both sides if it chops around that line.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 323 trades, avg -0.08R, PF 0.88, max DD 52.9R, newest 30% -0.17R/trade.
+
+**New ideas tested today: 3 (`higher_low_structure`, `atr_expansion_pullback`, `donchian_20_1d`). Running count of ideas tried: 33 under the daily rule** (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (42 pass).
+**Ideas that passed (main window AND confirmation): none.**
+**Passed the main gate but NOT confirmed (not shown, no notification):** `donchian_20_1d`: main 60 trades, avg +0.34R, PF 1.57, DD 10.1R, newest 30% +0.98R; earlier 2-year window 77 trades, avg +0.21R, PF 1.30, newest 30% +0.03R, but DD 18.3R over the 15R limit: FAIL. It is the closest to confirmed so far (only drawdown failed), but 33 tries in, treat it as a lead and not a result.
+**Tested, not shown:** `higher_low_structure` (520 trades, avg +0.05R, PF 1.08, DD 35.6R); `atr_expansion_pullback` (28 trades, under the 30 minimum; avg +0.11R; "recent expansion" read as within 10 bars).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-23
 **Market (Binance spot, last close; inference marked):** a small bounce back above the 4h 50 EMA on all three, still below the 4h 200 EMA and far below the 1d averages. 4h RSI 54-58, 1d RSI 42-48. 4h ATR 2.2-2.5%.
