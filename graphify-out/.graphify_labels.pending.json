@@ -1,5 +1,4 @@
 {
-  "0": "Team Roster",
   "1": "main",
   "2": "services/billing.js",
   "3": "knowledgeGraph.test.js",
@@ -69,7 +68,7 @@
   "67": ".claude/CLAUDE.md",
   "68": "Starling Heist",
   "69": "Active Context",
-  "70": "Morning Summary.md",
+  "70": "Family Hub",
   "71": "Halloween event spec \"Hollow Harvest\"",
   "72": "ffmpeg.js",
   "73": "Demand brief (2026-11-09)",
@@ -98,7 +97,6 @@
   "96": "Trading Review (daily, newest first)",
   "97": "transcription.js",
   "98": "Bybit Trading Bot",
-  "99": "Video Analyst Runs",
   "100": "Sproutling Isles",
   "101": "routes/billing.js",
   "102": "main",
