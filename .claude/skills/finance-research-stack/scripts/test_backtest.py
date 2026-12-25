@@ -436,6 +436,37 @@ class NewIdeas11(unittest.TestCase):
         self.assertEqual(bt.STRATEGY_INTERVAL["donchian_20_1d"], "1d")
 
 
+class NewIdeas12(unittest.TestCase):
+    def test_macd_signal_cross_long_below_zero_in_uptrend(self):
+        closes = [100 + 0.3 * i for i in range(400)]
+        for k in range(330, 342):
+            closes[k] = closes[329] - 1.5 * (k - 329)            # pullback takes MACD below zero
+        for k in range(342, 400):
+            closes[k] = closes[341] + 1.0 * (k - 341)
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_macd_signal_cross(bars)
+        longs = [i for i in range(342, 360) if sig[i] and sig[i]["side"] == 1]
+        self.assertTrue(longs)
+        self.assertEqual(sig[longs[0]]["target_r"], 2.0)
+
+    def test_wick_reversal_long_stop_at_wick_low(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 183, 184.5, 170, 184)               # long lower wick to a new 20-bar low
+        sig = bt.s_wick_reversal(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertAlmostEqual(sig[280]["stop_dist"], 184 - 170)
+        self.assertIsNone(sig[279])
+
+    def test_donchian_trend_filter_drops_counter_trend_breakouts(self):
+        closes = [400 - 0.5 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.1, c - 0.1, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 260, 276, 260, 275)                  # upward breakout inside a downtrend
+        self.assertEqual(bt.s_donchian_20(bars)[280]["side"], 1)
+        self.assertIsNone(bt.s_donchian_20_trend_filter(bars)[280])
+        self.assertEqual(bt.s_donchian_20_trend_filter(bars)[270]["side"], -1)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

@@ -632,6 +632,46 @@ def s_donchian_20_1d(bars):
     return s_donchian_20(bars)
 
 
+def s_macd_signal_cross(bars, trend=200, atr_mult=2.0, target_r=2.0, max_bars=30):
+    """MACD(12,26,9) line crosses above its signal line while below zero, above the 200 EMA (long); mirror for short.
+    2 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    m = [x - y for x, y in zip(ema(c, 12), ema(c, 26))]
+    s = ema(m, 9)
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if m[i - 1] <= s[i - 1] and m[i] > s[i] and m[i] < 0 and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif m[i - 1] >= s[i - 1] and m[i] < s[i] and m[i] > 0 and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_wick_reversal(bars, n=20, wick=2.0, trend=200, target_r=2.0, max_bars=20):
+    """A bar making a new 20-bar low whose lower wick is over 2x its body, closing above the 200 EMA (long); mirror at a
+    20-bar high below the 200 EMA. Stop at the end of the wick, 2R target."""
+    c = [b[4] for b in bars]
+    t = ema(c, trend)
+    sig = [None] * len(bars)
+    for i in range(max(trend, n), len(bars)):
+        _, o, h, l, close = bars[i]
+        body = abs(close - o)
+        low_wick, up_wick = min(o, close) - l, h - max(o, close)
+        if l < min(b[3] for b in bars[i - n + 1:i]) and low_wick > wick * body and close > t[i] and close > l:
+            sig[i] = {"side": 1, "stop_dist": close - l, "target_r": target_r, "max_bars": max_bars}
+        elif h > max(b[2] for b in bars[i - n + 1:i]) and up_wick > wick * body and close < t[i] and h > close:
+            sig[i] = {"side": -1, "stop_dist": h - close, "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_donchian_20_trend_filter(bars, trend=200):
+    """`donchian_20` keeping only breakouts in the 200 EMA's direction."""
+    c = [b[4] for b in bars]
+    t = ema(c, trend)
+    return [x if x and i >= trend and (c[i] - t[i]) * x["side"] > 0 else None for i, x in enumerate(s_donchian_20(bars))]
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -648,7 +688,8 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "bollinger_squeeze_break": s_bollinger_squeeze_break, "ema_slope_flip": s_ema_slope_flip, "daily_prior_high_break": s_daily_prior_high_break,
               "stoch_cross": s_stoch_cross, "ema_9_21_daily_trend_filter": s_ema_9_21_daily_trend_filter,
               "higher_low_structure": s_higher_low_structure, "atr_expansion_pullback": s_atr_expansion_pullback,
-              "donchian_20_1d": s_donchian_20_1d}
+              "donchian_20_1d": s_donchian_20_1d, "macd_signal_cross": s_macd_signal_cross,
+              "wick_reversal": s_wick_reversal, "donchian_20_trend_filter": s_donchian_20_trend_filter}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
                      "daily_prior_high_break": "1d", "donchian_20_1d": "1d"}  # strategies that always need a specific bar size
 
