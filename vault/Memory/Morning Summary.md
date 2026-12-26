@@ -8,6 +8,29 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-26
+
+**Done overnight/today**
+- Rally stalled at the 4h 200 EMA: BTC slipped back under it (49.3k), ETH holding just above (1,575), SOL on its 50 EMA (60.0). Thin holiday trading could add false breaks.
+- Trading review tried 3 more ideas, all failed — but `close_streak_momentum` is now the **5th idea** with the same drawdown-only failure mode (PF 1.28, positive in its newest slice, DD 25.2R vs the 15R limit).
+- The bot's own `ema_9_21` rule still FAILS, now **22 days running**. `STRATEGY.md` untouched. 39 backlog ideas tried, none confirmed.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- The drawdown-limit question from the last 2 days is still open, now with a 5th idea in the same boat — worth a decision either way (loosen the limit, or confirm it stays at 15R for a reason). See [[Trading Review]].
+- Also still waiting on your call on the bot's rule failing its backtest (22 days).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing 3 more backlog ideas. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-25
 
 **Done overnight/today**
