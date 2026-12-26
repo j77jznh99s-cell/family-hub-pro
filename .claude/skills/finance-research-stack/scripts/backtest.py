@@ -672,6 +672,45 @@ def s_donchian_20_trend_filter(bars, trend=200):
     return [x if x and i >= trend and (c[i] - t[i]) * x["side"] > 0 else None for i, x in enumerate(s_donchian_20(bars))]
 
 
+def s_outside_bar_trend(bars, trend=200, atr_mult=1.5, target_r=2.0, max_bars=20):
+    """A bar that engulfs the prior bar's range and closes in its top (bottom) quarter, in the 200 EMA's direction.
+    1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        _, _, h, l, close = bars[i]
+        if not (h > bars[i - 1][2] and l < bars[i - 1][3]):
+            continue
+        if close >= l + 0.75 * (h - l) and close > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif close <= l + 0.25 * (h - l) and close < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_close_streak_momentum(bars, streak=4, trend=200, atr_mult=1.5, target_r=2.0, max_bars=20):
+    """Four higher closes in a row above the 200 EMA (four lower closes below it for short). 1.5 ATR stop, 2R."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(trend, streak), len(bars)):
+        if c[i] > t[i] and all(c[j] > c[j - 1] for j in range(i - streak + 1, i + 1)):
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < t[i] and all(c[j] < c[j - 1] for j in range(i - streak + 1, i + 1)):
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_ema_9_21_session(bars, start=12, end=20):
+    """The bot's 9/21 rule, keeping only entries whose fill bar opens from 12:00 up to 20:00 UTC."""
+    sig = s_ema_9_21(bars)
+    for i, x in enumerate(sig):
+        if x and i + 1 < len(bars) and not start <= (bars[i + 1][0] // 3_600_000) % 24 < end:
+            sig[i] = None
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -689,7 +728,9 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "stoch_cross": s_stoch_cross, "ema_9_21_daily_trend_filter": s_ema_9_21_daily_trend_filter,
               "higher_low_structure": s_higher_low_structure, "atr_expansion_pullback": s_atr_expansion_pullback,
               "donchian_20_1d": s_donchian_20_1d, "macd_signal_cross": s_macd_signal_cross,
-              "wick_reversal": s_wick_reversal, "donchian_20_trend_filter": s_donchian_20_trend_filter}
+              "wick_reversal": s_wick_reversal, "donchian_20_trend_filter": s_donchian_20_trend_filter,
+              "outside_bar_trend": s_outside_bar_trend, "close_streak_momentum": s_close_streak_momentum,
+              "ema_9_21_session": s_ema_9_21_session}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
                      "daily_prior_high_break": "1d", "donchian_20_1d": "1d"}  # strategies that always need a specific bar size
 

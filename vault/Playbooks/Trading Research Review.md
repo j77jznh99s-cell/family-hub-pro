@@ -89,9 +89,9 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `macd_signal_cross` (FAIL 2026-12-25): MACD(12,26,9) line crosses its signal line below zero above the 200 EMA (mirror for short); 2 ATR stop, 2R
 - [x] `wick_reversal` (FAIL 2026-12-25): a bar at a 20-bar low with a lower wick over 2x its body, closing above the 200 EMA; stop under the wick, 2R (mirror for short)
 - [x] `donchian_20_trend_filter` (FAIL 2026-12-25): `donchian_20` (4h) only in the 200 EMA's direction
-- [ ] `outside_bar_trend`: a bar that engulfs the prior bar's range and closes in its top (bottom) quarter, in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `close_streak_momentum`: four higher closes in a row above the 200 EMA (mirror for short); 1.5 ATR stop, 2R
-- [ ] `ema_9_21_session`: the bot's rule with entries only 12:00-20:00 UTC
+- [x] `outside_bar_trend` (FAIL 2026-12-26): a bar that engulfs the prior bar's range and closes in its top (bottom) quarter, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `close_streak_momentum` (FAIL 2026-12-26): four higher closes in a row above the 200 EMA (mirror for short); 1.5 ATR stop, 2R
+- [x] `ema_9_21_session` (FAIL 2026-12-26): the bot's rule with entries only 12:00-20:00 UTC
 - [ ] `ema_20_reclaim`: after 10 closes on the wrong side of the 20 EMA, a close back across it in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [ ] `nr7_break_1d`: 1d bar with the narrowest range of 7, then a close beyond it in the 200 EMA's direction; stop the other side, 2R
 - [ ] `rsi_50_reclaim`: RSI(14) crosses back above 50 after dipping under 40, above the 200 EMA (mirror for short); 2 ATR stop, 2R

@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-26
+**Market (Binance spot, last close; inference marked):** the rally stalled at the 4h 200 EMA: BTC slipped back under it, ETH holds just above, SOL sits on its 50 EMA. All still far under the 1d 200 EMA. 4h RSI 50-58, 1d RSI 45-52. 4h ATR 1.9-2.0%.
+- BTC 49.3k (1d: 50EMA 55.5k, 200EMA 67.5k, RSI 48; 4h 200EMA 50.7k), 4h 20-bar range 46.1k-50.7k.
+- ETH 1,575 (1d: 50EMA 1,681, 200EMA 2,018, RSI 52; 4h 200EMA 1,552), 4h range 1,483-1,626.
+- SOL 60.0 (1d: 50EMA 68.4, 200EMA 82.8, RSI 45; 4h 200EMA 62.0), 4h range 58.0-62.7.
+- Risk (inference): chop around the 4h 200 EMA flips the bot's trend filter back and forth; thin holiday trading can add false breaks.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 323 trades, avg -0.08R, PF 0.88, max DD 52.9R, newest 30% -0.17R/trade.
+
+**New ideas tested today: 3 (`outside_bar_trend`, `close_streak_momentum`, `ema_9_21_session`), all FAIL.** Running count of ideas tried: 39 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (48 pass).
+**Ideas that passed (main window AND confirmation): none.**
+**Tested, not shown:** `outside_bar_trend` (330 trades, avg -0.02R, PF 0.96, DD 43.5R); `close_streak_momentum` (397 trades, avg +0.16R, PF 1.28, newest 30% +0.19R, but DD 25.2R over the 15R limit); `ema_9_21_session` (108 trades, avg -0.10R, PF 0.84, newest 30% -0.41R: session timing does not rescue the bot's rule).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check since none passed the main gate.
 
 ## 2026-12-25
 **Market (Binance spot, last close; inference marked):** the rally extended: all three above the 4h 50 EMA, ETH and SOL just over the 4h 200 EMA, BTC just under it (51.0k). Still well under the 1d 200 EMA. 4h RSI 65-69, 1d RSI 50-55. 4h ATR 1.7-1.9%.

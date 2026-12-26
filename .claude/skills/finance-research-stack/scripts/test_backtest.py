@@ -467,6 +467,34 @@ class NewIdeas12(unittest.TestCase):
         self.assertEqual(bt.s_donchian_20_trend_filter(bars)[270]["side"], -1)
 
 
+class NewIdeas13(unittest.TestCase):
+    def test_outside_bar_trend_long(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 184, 188, 182, 187)               # engulfs the prior bar, closes in the top quarter
+        sig = bt.s_outside_bar_trend(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertEqual(sum(1 for x in sig if x), 1)
+
+    def test_close_streak_momentum_needs_four_higher_closes(self):
+        closes = [100.0] * 300
+        closes[280:284] = [101, 102, 103, 104]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_close_streak_momentum(bars)
+        self.assertEqual(sig[283]["side"], 1)
+        self.assertIsNone(sig[282])
+
+    def test_ema_9_21_session_keeps_only_day_session_fills(self):
+        import math
+        base = [100 + 0.1 * i if i < 900 else 190 - 0.15 * (i - 900) for i in range(1800)]
+        bars = [(i * 14_400_000, c, c + 1, c - 1, c) for i, c in enumerate([b + 4 * math.sin(i / 4) for i, b in enumerate(base)])]
+        full, filt = bt.s_ema_9_21(bars), bt.s_ema_9_21_session(bars)
+        kept = [i for i, x in enumerate(filt) if x]
+        self.assertTrue(kept)
+        self.assertLess(len(kept), sum(1 for x in full if x))
+        self.assertTrue(all((bars[i + 1][0] // 3_600_000) % 24 in (12, 16) for i in kept))
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 
