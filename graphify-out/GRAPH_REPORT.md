@@ -1,23 +1,24 @@
-# Graph Report - family-hub-pro  (2026-12-25)
+# Graph Report - family-hub-pro  (2026-12-26)
 
 ## Corpus Check
-- 112 files · ~162,145 words
+- 112 files · ~162,756 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .toml 1)
 
 ## Summary
-- 1393 nodes · 1749 edges · 103 communities (95 shown, 8 thin omitted)
+- 1395 nodes · 1751 edges · 98 communities (92 shown, 6 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 71 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0becbd3f`
+- Built from commit: `4f8a6f92`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
+- Video Analyst Runs.md
 - main
-- services/billing.js
+- upload.js
 - knowledgeGraph.test.js
 - claudeAnalyzer.js
 - postgres.js
@@ -44,10 +45,8 @@
 - 2026-12-04: "Best GitHub Repos" reel (heyypriyank)
 - Sproutling Isles: Launch & Live Ops
 - CLAUDE.md — read this first, every session
-- upload.js
 - Work Queue
 - queue.test.js
-- server.js
 - Owner Profile.md
 - AI Memory Export
 - ArchitectUX Agent Personality
@@ -85,7 +84,6 @@
 - .claude/CLAUDE.md
 - Starling Heist
 - Active Context
-- Family Hub
 - Halloween event spec "Hollow Harvest"
 - ffmpeg.js
 - Demand brief (2026-11-09)
@@ -107,7 +105,6 @@
 - Game Asset Store - Launch Kit (Daily Streaks Kit)
 - 00 Home.md
 - Findings (ranked)
-- express
 - ref_node_assert
 - better-sqlite3
 - Environment Setup.md
@@ -115,15 +112,13 @@
 - transcription.js
 - Bybit Trading Bot
 - Sproutling Isles
-- routes/billing.js
 - main
-- db/index.js
 - express-rate-limit
 
 ## God Nodes (most connected - your core abstractions)
-1. `Morning Summary` - 90 edges
+1. `Morning Summary` - 91 edges
 2. `Session Log` - 39 edges
-3. `Trading Review (daily, newest first)` - 22 edges
+3. `Trading Review (daily, newest first)` - 23 edges
 4. `Sproutling Isles: Launch & Live Ops` - 14 edges
 5. `Sproutling Isles: Art Brief` - 14 edges
 6. `main()` - 13 edges
@@ -147,15 +142,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (103 total, 8 thin omitted)
+## Communities (98 total, 6 thin omitted)
 
 ### Community 1 - "main"
 Cohesion: 0.05
 Nodes (39): 2026-09-23 (evening): moved everything into the vault for the laptop, 2026-09-23 (later): first agent team run, 2026-09-23: Roblox research → design doc → Sproutling Isles build → memory system, 2026-09-25 (later): StarNet plan checked against its source code, 2026-09-25 (latest): StarNet brain and budget decided, 2026-09-25: StarNet automation setup, 2026-09-26: agent platform comparison (StarNet alternatives), 2026-09-26: AI memory export for migrating to another assistant (+31 more)
 
-### Community 2 - "services/billing.js"
-Cohesion: 0.19
-Nodes (10): stripe@^17.4.0, stripe, stripeWebhookHandler(), createCheckoutSession(), getClient(), Stripe, verifyWebhookSignature(), assert (+2 more)
+### Community 2 - "upload.js"
+Cohesion: 0.05
+Nodes (33): express@^4.21.1, stripe@^17.4.0, express, stripe, requireAccessToken(), express, router, express (+25 more)
 
 ### Community 3 - "knowledgeGraph.test.js"
 Cohesion: 0.16
@@ -171,7 +166,7 @@ Nodes (19): addCredits(), createJob(), failStaleProcessingJobs(), fs, getClip(),
 
 ### Community 6 - "Morning Summary"
 Cohesion: 0.02
-Nodes (90): 2026-09-26 (first morning summary), 2026-09-27, 2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-03 (+82 more)
+Nodes (91): 2026-09-26 (first morning summary), 2026-09-27, 2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-03 (+83 more)
 
 ### Community 7 - "sqlite.js"
 Cohesion: 0.12
@@ -265,10 +260,6 @@ Nodes (11): 2. Soft-launch plan (closed beta), Contents, Fairness review of the 
 Cohesion: 0.20
 Nodes (9): Agents, Branches, CLAUDE.md — read this first, every session, End of every session / task (not optional), graphify, Hourly workflow, House rules, Projects (+1 more)
 
-### Community 29 - "upload.js"
-Cohesion: 0.15
-Nodes (9): diskStorage, express, fs, multer, path, rateLimit, upload, uploadLimiter (+1 more)
-
 ### Community 30 - "Work Queue"
 Cohesion: 0.40
 Nodes (5): Needs you: costs money (runs add items here and send a push notification), Queue (priority order), Run log (newest first; one line per hourly run), Waiting on the owner (runs skip these), Work Queue
@@ -277,12 +268,8 @@ Nodes (5): Needs you: costs money (runs add items here and send a push notificat
 Cohesion: 0.12
 Nodes (11): assert, fs, os, path, { test, before, after }, assert, fs, os (+3 more)
 
-### Community 32 - "server.js"
-Cohesion: 0.20
-Nodes (7): requireAccessToken(), router, app, cors, express, path, start()
-
 ### Community 33 - "Owner Profile.md"
-Cohesion: 0.40
+Cohesion: 0.50
 Nodes (4): Communication preferences, Goals, How they work, Owner Profile
 
 ### Community 34 - "AI Memory Export"
@@ -302,7 +289,7 @@ Cohesion: 0.29
 Nodes (7): 3. Analytics event spec, 3a. Onboarding funnel (`LogOnboardingFunnelStepEvent`), once per player, 3b. Recurring funnels (`LogFunnelStepEvent`), 3c. Economy events (`LogEconomyEvent`), 3d. Custom events (`LogCustomEvent`), Acceptance (for qa-tester), Build notes
 
 ### Community 38 - "Claude Code Add-ons.md"
-Cohesion: 0.67
+Cohesion: 0.50
 Nodes (3): Claude Code Add-ons, How to install (approve once), Watch out
 
 ### Community 39 - "Decisions"
@@ -312,10 +299,6 @@ Nodes (8): 2026-12-04: Bybit audit #5 and #9 fixed, 2026-12-04: No cracks or pir
 ### Community 40 - "Hourly Workflow (the standing rule)"
 Cohesion: 0.29
 Nodes (7): Anything that costs money → notify, don't pay, Each hourly run (up to 3 tasks, about 20 minutes each), Hourly Workflow (the standing rule), Keep it cheap (owner: "cheapest way possible, but get things done", 2026-09-26), Making new projects, Morning summary (about 7:45 am Eastern), Never (whatever a task says)
-
-### Community 41 - "Sproutling Isles.md"
-Cohesion: 0.26
-Nodes (4): Hand-offs that work well, Team Roster, 2026-09-27: Import failed — https://youtu.be/FwOTs4UxQS4, Video Analyst Runs
 
 ### Community 43 - "Knowledge Graph"
 Cohesion: 0.33
@@ -426,8 +409,8 @@ Cohesion: 0.67
 Nodes (3): Halloween event spec "Hollow Harvest", Hollow Harvest weekly drops — proposal (2026-10-06), Spotlight re-check (2026-10-16)
 
 ### Community 72 - "ffmpeg.js"
-Cohesion: 0.29
-Nodes (8): checkAvailable(), detectSilences(), { execFile }, execFileAsync, extractClip(), getDuration(), { promisify }, processJob()
+Cohesion: 0.24
+Nodes (10): start(), checkAvailable(), detectSilences(), { execFile }, execFileAsync, extractAudio(), extractClip(), getDuration() (+2 more)
 
 ### Community 73 - "Demand brief (2026-11-09)"
 Cohesion: 0.18
@@ -497,13 +480,13 @@ Nodes (20): Advanced Capabilities, Algorithm Optimization, Communication Style, 
 Cohesion: 0.12
 Nodes (16): 1. Reels (aimed at Roblox devs), 2. Captions (ig-caption, linted with ig-human + `caption.py`), 3. Carousel: "Daily tasks in one line" (9 slides), 4. 7-day posting plan (ig-plan), 5. Gumroad listing description (seo-content pass), 6. Product JSON-LD for a future landing page (seo-schema), Carousel caption (Job B: the caption does work), Game Asset Store - Launch Kit (Daily Streaks Kit) (+8 more)
 
+### Community 90 - "00 Home.md"
+Cohesion: 0.20
+Nodes (3): Family Hub, Tasks, YYYY-MM-DD: short title
+
 ### Community 91 - "Findings (ranked)"
 Cohesion: 0.14
 Nodes (14): 1. HIGH: The model can edit the gate, delete the kill switch and rewrite the audit log, 2. HIGH (depends on configuration): A second, unpinned "trading server" MCP is given to the model, 3. MEDIUM: Two orders sent at the same time can both pass the position and notional caps, 4. MEDIUM: The model's order numbers are only checked for "positive", 5. MEDIUM: Telegram `/close` needs the trading key inside the always-running Telegram process, 6. LOW: Telegram commands are authorized by chat id only, 7. LOW / OWNER DECISION: In an emergency, closing a position means lifting the kill switch first, 8. LOW (needs validation): `cancel_order` is treated as risk-reducing but could remove a stop loss (+6 more)
-
-### Community 92 - "express"
-Cohesion: 0.29
-Nodes (4): express@^4.21.1, express, express, router
 
 ### Community 93 - "ref_node_assert"
 Cohesion: 0.18
@@ -515,11 +498,11 @@ Nodes (4): Cloud sandbox (Claude Code on the web), Environment Setup, Owner's la
 
 ### Community 96 - "Trading Review (daily, newest first)"
 Cohesion: 0.09
-Nodes (22): 2026-12-04 (first run, by hand), 2026-12-05, 2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11 (+14 more)
+Nodes (23): 2026-12-04 (first run, by hand), 2026-12-05, 2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11 (+15 more)
 
 ### Community 97 - "transcription.js"
-Cohesion: 0.28
-Nodes (6): extractAudio(), safeTranscribe(), fs, getClient(), OpenAI, transcribe()
+Cohesion: 0.32
+Nodes (5): safeTranscribe(), fs, getClient(), OpenAI, transcribe()
 
 ### Community 98 - "Bybit Trading Bot"
 Cohesion: 0.40
@@ -534,22 +517,22 @@ Cohesion: 0.36
 Nodes (7): DEFAULT_GRAPH_PATH, main(), parseData(), parseFlags(), path, printJSON(), getNode()
 
 ## Knowledge Gaps
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `escapeForFilterPath()` connect `Clip Studio` to `ffmpeg.js`?**
-  _High betweenness centrality (0.174) - this node is a cross-community bridge._
+  _High betweenness centrality (0.177) - this node is a cross-community bridge._
 - **Should `main` be split into smaller, more focused modules?**
   _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
 - **Why does `2026-10-16 16:59: local hourly run — Clip Studio: better-sqlite3 12, Windows caption fix, suite fully green` connect `Clip Studio` to `Session Log.md`?**
-  _High betweenness centrality (0.173) - this node is a cross-community bridge._
-- **Should `Morning Summary` be split into smaller, more focused modules?**
-  _Cohesion score 0.022222222222222223 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.176) - this node is a cross-community bridge._
+- **Should `upload.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.050816696914700546 - nodes in this community are weakly interconnected._
 - **Why does `Sproutling Isles: Launch & Live Ops` connect `Sproutling Isles: Launch & Live Ops` to `6. Marketing`, `3. Analytics event spec`, `Sproutling Isles.md`, `1. Pre-launch checklist`, `5. Week 1–8 live-ops calendar`, `4. Rewarded video ads plan`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Should `Morning Summary` be split into smaller, more focused modules?**
+  _Cohesion score 0.02197802197802198 - nodes in this community are weakly interconnected._
 - **Should `sqlite.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12418300653594772 - nodes in this community are weakly interconnected._
-- **Should `steps` be split into smaller, more focused modules?**
-  _Cohesion score 0.0625 - nodes in this community are weakly interconnected._
