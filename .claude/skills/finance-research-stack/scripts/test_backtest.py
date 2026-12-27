@@ -495,6 +495,41 @@ class NewIdeas13(unittest.TestCase):
         self.assertTrue(all((bars[i + 1][0] // 3_600_000) % 24 in (12, 16) for i in kept))
 
 
+class NewIdeas14(unittest.TestCase):
+    def test_ema_20_reclaim_long_after_ten_closes_below(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        for k in range(260, 272):
+            closes[k] = closes[259] - 2.0 * (k - 259)            # 12 falling closes under the 20 EMA
+        closes[272] = closes[259] + 8                            # snaps back above it
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_ema_20_reclaim(bars)
+        self.assertEqual(sig[272]["side"], 1)
+        self.assertIsNone(sig[265])
+
+    def test_nr7_break_1d_long_stop_under_the_narrow_bar(self):
+        self.assertEqual(bt.STRATEGY_INTERVAL["nr7_break_1d"], "1d")
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 2, c - 2, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 184, 184.5, 183.5, 184)             # narrowest range of 7
+        bars[281] = bar(281, 184, 188, 184, 187)                 # closes above it
+        sig = bt.s_nr7_break_1d(bars)
+        self.assertEqual(sig[281]["side"], 1)
+        self.assertAlmostEqual(sig[281]["stop_dist"], 187 - 183.5)
+        self.assertIsNone(sig[279])
+
+    def test_rsi_50_reclaim_long_needs_a_dip_under_40(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        for k in range(260, 270):
+            closes[k] = closes[259] - 1.0 * (k - 259)
+        for k in range(270, 300):
+            closes[k] = closes[269] + 1.0 * (k - 269)
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        sig = bt.s_rsi_50_reclaim(bars)
+        longs = [i for i in range(260, 300) if sig[i] and sig[i]["side"] == 1]
+        self.assertEqual(len(longs), 1)
+        self.assertFalse(any(sig[210:260]))                      # a steady climb never dipped, so no signal
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

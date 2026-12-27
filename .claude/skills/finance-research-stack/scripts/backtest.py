@@ -711,6 +711,61 @@ def s_ema_9_21_session(bars, start=12, end=20):
     return sig
 
 
+def s_ema_20_reclaim(bars, n=20, wrong=10, trend=200, atr_mult=1.5, target_r=2.0, max_bars=20):
+    """After 10 closes on the wrong side of the 20 EMA, the first close back across it, in the 200 EMA's direction.
+    1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    e, t, a = ema(c, n), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(trend, wrong), len(bars)):
+        if c[i] > e[i] and c[i] > t[i] and all(c[j] < e[j] for j in range(i - wrong, i)):
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < e[i] and c[i] < t[i] and all(c[j] > e[j] for j in range(i - wrong, i)):
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_nr7_break_1d(bars, n=7, trend=200, target_r=2.0, max_bars=10):
+    """The prior 1d bar has the narrowest range of the last 7; a close beyond it, in the 200 EMA's direction, enters.
+    Stop at its other side, 2R target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    t = ema(c, trend)
+    sig = [None] * len(bars)
+    for i in range(max(trend, n), len(bars)):
+        _, _, h, l, _ = bars[i - 1]
+        if h - l > min(b[2] - b[3] for b in bars[i - n:i]):
+            continue
+        if c[i] > h and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": c[i] - l, "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < l and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": h - c[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_rsi_50_reclaim(bars, n=14, trend=200, atr_mult=2.0, target_r=2.0, max_bars=30):
+    """RSI(14) crosses back above 50 after having dipped under 40, above the 200 EMA (long); mirror: back below 50 after
+    over 60, below the 200 EMA. 2 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    r, t, a = rsi(c, n), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    dipped = spiked = False
+    for i in range(1, len(bars)):
+        if r[i - 1] is not None:
+            if dipped and r[i - 1] <= 50 < r[i]:
+                if i >= trend and c[i] > t[i]:
+                    sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+                dipped = False
+            if spiked and r[i - 1] >= 50 > r[i]:
+                if i >= trend and c[i] < t[i]:
+                    sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+                spiked = False
+        if r[i] < 40:
+            dipped = True
+        if r[i] > 60:
+            spiked = True
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -730,9 +785,10 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "donchian_20_1d": s_donchian_20_1d, "macd_signal_cross": s_macd_signal_cross,
               "wick_reversal": s_wick_reversal, "donchian_20_trend_filter": s_donchian_20_trend_filter,
               "outside_bar_trend": s_outside_bar_trend, "close_streak_momentum": s_close_streak_momentum,
-              "ema_9_21_session": s_ema_9_21_session}
+              "ema_9_21_session": s_ema_9_21_session, "ema_20_reclaim": s_ema_20_reclaim,
+              "nr7_break_1d": s_nr7_break_1d, "rsi_50_reclaim": s_rsi_50_reclaim}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
-                     "daily_prior_high_break": "1d", "donchian_20_1d": "1d"}  # strategies that always need a specific bar size
+                     "daily_prior_high_break": "1d", "donchian_20_1d": "1d", "nr7_break_1d": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------

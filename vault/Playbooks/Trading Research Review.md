@@ -92,8 +92,13 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `outside_bar_trend` (FAIL 2026-12-26): a bar that engulfs the prior bar's range and closes in its top (bottom) quarter, in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [x] `close_streak_momentum` (FAIL 2026-12-26): four higher closes in a row above the 200 EMA (mirror for short); 1.5 ATR stop, 2R
 - [x] `ema_9_21_session` (FAIL 2026-12-26): the bot's rule with entries only 12:00-20:00 UTC
-- [ ] `ema_20_reclaim`: after 10 closes on the wrong side of the 20 EMA, a close back across it in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `nr7_break_1d`: 1d bar with the narrowest range of 7, then a close beyond it in the 200 EMA's direction; stop the other side, 2R
-- [ ] `rsi_50_reclaim`: RSI(14) crosses back above 50 after dipping under 40, above the 200 EMA (mirror for short); 2 ATR stop, 2R
+- [x] `ema_20_reclaim` (FAIL 2026-12-27): after 10 closes on the wrong side of the 20 EMA, a close back across it in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `nr7_break_1d` (FAIL 2026-12-27): 1d bar with the narrowest range of 7, then a close beyond it in the 200 EMA's direction; stop the other side, 2R
+- [x] `rsi_50_reclaim` (FAIL 2026-12-27): RSI(14) crosses back above 50 after dipping under 40, above the 200 EMA (mirror for short); 2 ATR stop, 2R
 - [ ] `donchian_20_time_stop`: `donchian_20` with a 2R target and a 24-bar time stop
 - [ ] `ema_9_21_trail`: the bot's entries with an exit on a close across the 21 EMA instead of the 3R target
+- [ ] `ema_50_pullback`: after price holds above the 200 EMA, a dip to the 50 EMA that closes back above it (mirror for short); 2 ATR stop, 2R
+- [ ] `bollinger_breakout_1d`: 1d close outside Bollinger(20,2) in the 200 EMA's direction; 1.5 ATR stop, 3R
+- [ ] `two_bar_momentum`: two bars in a row each with range over 1.3x ATR closing the same way, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `donchian_10_trend`: 10-bar breakout in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `prior_week_break`: close beyond the previous week's high (low), in the 200 EMA's direction; 2 ATR stop, 3R
