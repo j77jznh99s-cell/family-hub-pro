@@ -8,6 +8,29 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-27
+
+**Done overnight/today**
+- Market is squeezed tight right at the 4h 200 EMA (BTC 50.0k just under it, ETH 1,600 above, SOL 60.6 between its 50/200 EMA) — lowest volatility in a while, so a fast break either way is possible.
+- Trading review tried 3 more ideas (`ema_20_reclaim`, `nr7_break_1d`, `rsi_50_reclaim`) — all failed cleanly, no near-misses.
+- The bot's own `ema_9_21` rule still FAILS, now **23 days running**. `STRATEGY.md` untouched. 42 backlog ideas tried, none confirmed.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- The drawdown-limit question (5 near-miss ideas so far) is still open — see [[Trading Review]].
+- Also still waiting on your call on the bot's rule failing its backtest (23 days).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing 3 more backlog ideas. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-26
 
 **Done overnight/today**
