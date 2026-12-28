@@ -8,6 +8,29 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-28
+
+**Done overnight/today**
+- The squeeze resolved down: the 4h 200 EMA rejected the rally, all three back under it (BTC 48.2k, ETH 1,533, SOL 58.6).
+- Trading review tried 3 more ideas, all failed — but one is a notable finding: `ema_9_21_trail` uses the **bot's own entry signal** with a trailing exit instead of its fixed stop, and got a real edge (PF 1.23, positive recent trades) — only drawdown failed again. That suggests the bot's entries aren't hopeless; its exit/stop management may be the bigger problem, separate from the drawdown-limit question already open.
+- The bot's own `ema_9_21` rule still FAILS, now **24 days running**. `STRATEGY.md` untouched. 45 backlog ideas tried, none confirmed.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- New angle worth considering: the bot's entries might be fine and its exits might be the real problem (`ema_9_21_trail` finding) — alongside the existing drawdown-limit question from 5+ near-miss ideas. See [[Trading Review]].
+- Also still waiting on your call on the bot's rule failing its backtest (24 days).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing 3 more backlog ideas. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-27
 
 **Done overnight/today**
