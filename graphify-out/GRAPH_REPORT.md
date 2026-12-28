@@ -1,17 +1,17 @@
-# Graph Report - family-hub-pro  (2026-12-26)
+# Graph Report - family-hub-pro  (2026-12-28)
 
 ## Corpus Check
-- 112 files · ~163,448 words
+- 112 files · ~163,798 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .toml 1)
 
 ## Summary
-- 1398 nodes · 1754 edges · 101 communities (90 shown, 11 thin omitted)
+- 1399 nodes · 1755 edges · 101 communities (90 shown, 11 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 71 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ec7e2a83`
+- Built from commit: `dd4b76bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -118,24 +118,24 @@
 - Team Roster
 
 ## God Nodes (most connected - your core abstractions)
-1. `main()` - 13 edges
-2. `query()` - 13 edges
-3. `processJob()` - 12 edges
-4. `buildCandidateSegments()` - 8 edges
-5. `analyzeSegments()` - 7 edges
-6. `normalizeDates()` - 7 edges
-7. `express` - 7 edges
-8. `execFileAsync` - 7 edges
-9. `steps` - 6 edges
-10. `save()` - 5 edges
+1. `Morning Summary` - 93 edges
+2. `Session Log` - 39 edges
+3. `Trading Review (daily, newest first)` - 25 edges
+4. `Sproutling Isles: Launch & Live Ops` - 14 edges
+5. `Sproutling Isles: Art Brief` - 14 edges
+6. `main()` - 13 edges
+7. `query()` - 13 edges
+8. `1. Pre-launch checklist` - 13 edges
+9. `processJob()` - 12 edges
+10. `5. Week 1–8 live-ops calendar` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `2026-10-15 10:21: local hourly run — Sproutling Isles: receipt no longer confirmed when the leave-save wrote nothing` --references--> `load()`  [INFERRED]
+  vault/Memory/Session Log.md → tools/knowledge-graph/graph.js
 - `2026-10-06 18:00: local hourly run — Sproutling Isles receipts QA review + lost-purchase fix` --references--> `save()`  [INFERRED]
   vault/Memory/Session Log.md → tools/knowledge-graph/graph.js
 - `Tasks` --references--> `save()`  [INFERRED]
   vault/Projects/Sproutling Isles.md → tools/knowledge-graph/graph.js
-- `2026-10-15 10:21: local hourly run — Sproutling Isles: receipt no longer confirmed when the leave-save wrote nothing` --references--> `load()`  [INFERRED]
-  vault/Memory/Session Log.md → tools/knowledge-graph/graph.js
 - `2026-10-16 16:59: local hourly run — Clip Studio: better-sqlite3 12, Windows caption fix, suite fully green` --references--> `escapeForFilterPath()`  [INFERRED]
   vault/Memory/Session Log.md → src/services/ffmpeg.js
 - `Tasks` --references--> `escapeForFilterPath()`  [INFERRED]
@@ -500,7 +500,7 @@ Nodes (4): Cloud sandbox (Claude Code on the web), Environment Setup, Owner's la
 
 ### Community 96 - "Trading Review (daily, newest first)"
 Cohesion: 0.08
-Nodes (24): 2026-12-04 (first run, by hand), 2026-12-05, 2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11 (+16 more)
+Nodes (25): 2026-12-04 (first run, by hand), 2026-12-05, 2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11 (+17 more)
 
 ### Community 97 - "pipeline.js"
 Cohesion: 0.17
@@ -517,11 +517,11 @@ Nodes (5): Bybit Trading Bot, Hard rules for every agent, Tasks, Tasks added 202
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `2026-10-16 16:59: local hourly run — Clip Studio: better-sqlite3 12, Windows caption fix, suite fully green` connect `ffmpeg.js` to `Session Log.md`?**
-  _High betweenness centrality (0.176) - this node is a cross-community bridge._
+  _High betweenness centrality (0.165) - this node is a cross-community bridge._
 - **Should `main` be split into smaller, more focused modules?**
   _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
 - **Why does `Morning Summary` connect `Morning Summary` to `Morning Summary.md`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Should `knowledgeGraph.test.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05584415584415584 - nodes in this community are weakly interconnected._
 - **Should `Morning Summary` be split into smaller, more focused modules?**
