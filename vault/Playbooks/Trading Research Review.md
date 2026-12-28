@@ -95,9 +95,9 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `ema_20_reclaim` (FAIL 2026-12-27): after 10 closes on the wrong side of the 20 EMA, a close back across it in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [x] `nr7_break_1d` (FAIL 2026-12-27): 1d bar with the narrowest range of 7, then a close beyond it in the 200 EMA's direction; stop the other side, 2R
 - [x] `rsi_50_reclaim` (FAIL 2026-12-27): RSI(14) crosses back above 50 after dipping under 40, above the 200 EMA (mirror for short); 2 ATR stop, 2R
-- [ ] `donchian_20_time_stop`: `donchian_20` with a 2R target and a 24-bar time stop
-- [ ] `ema_9_21_trail`: the bot's entries with an exit on a close across the 21 EMA instead of the 3R target
-- [ ] `ema_50_pullback`: after price holds above the 200 EMA, a dip to the 50 EMA that closes back above it (mirror for short); 2 ATR stop, 2R
+- [x] `donchian_20_time_stop` (FAIL 2026-12-28): `donchian_20` with a 2R target and a 24-bar time stop
+- [x] `ema_9_21_trail` (FAIL 2026-12-28): the bot's entries with an exit on a close across the 21 EMA instead of the 3R target
+- [x] `ema_50_pullback` (FAIL 2026-12-28): after price holds above the 200 EMA, a dip to the 50 EMA that closes back above it (mirror for short); 2 ATR stop, 2R
 - [ ] `bollinger_breakout_1d`: 1d close outside Bollinger(20,2) in the 200 EMA's direction; 1.5 ATR stop, 3R
 - [ ] `two_bar_momentum`: two bars in a row each with range over 1.3x ATR closing the same way, in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [ ] `donchian_10_trend`: 10-bar breakout in the 200 EMA's direction; 1.5 ATR stop, 2R

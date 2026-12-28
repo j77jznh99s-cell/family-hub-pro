@@ -530,6 +530,38 @@ class NewIdeas14(unittest.TestCase):
         self.assertFalse(any(sig[210:260]))                      # a steady climb never dipped, so no signal
 
 
+class NewIdeas15(unittest.TestCase):
+    def test_donchian_20_time_stop_settings(self):
+        bars = [bar(i, 100 + i, 101 + i, 99 + i, 100.5 + i) for i in range(80)]
+        bars[50] = bar(50, 150, 160, 150, 159)
+        x = bt.s_donchian_20_time_stop(bars)[50]
+        self.assertEqual((x["target_r"], x["max_bars"]), (2.0, 24))
+
+    def test_ema_9_21_trail_exits_on_close_across_21_ema(self):
+        import math
+        base = [100 + 0.1 * i if i < 750 else 175 - 0.15 * (i - 750) for i in range(1500)]
+        closes = [b + 4 * math.sin(i / 4) for i, b in enumerate(base)]
+        bars = [bar(i, c, c + 1, c - 1, c) for i, c in enumerate(closes)]
+        full, trail = bt.s_ema_9_21(bars), bt.s_ema_9_21_trail(bars)
+        e = bt.ema(closes, 21)
+        longs = [i for i, x in enumerate(trail) if x and x["side"] == 1]
+        self.assertTrue(longs)
+        i = longs[0]
+        self.assertEqual(trail[i]["target_r"], 1000.0)
+        self.assertEqual(trail[i]["stop_dist"], full[i]["stop_dist"])
+        below = next(j for j in range(i + 1, len(bars)) if closes[j] < e[j])
+        self.assertTrue(trail[i]["exit_on"](below))
+        self.assertEqual(full[i]["target_r"], 3.0)        # the bot's own signals are left unchanged
+
+    def test_ema_50_pullback_long(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, closes[280], closes[280] + 0.5, 170, closes[280])   # wick down to the 50 EMA
+        sig = bt.s_ema_50_pullback(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertEqual(sum(1 for x in sig if x), 1)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

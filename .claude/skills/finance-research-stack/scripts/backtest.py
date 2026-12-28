@@ -766,6 +766,39 @@ def s_rsi_50_reclaim(bars, n=14, trend=200, atr_mult=2.0, target_r=2.0, max_bars
     return sig
 
 
+def s_donchian_20_time_stop(bars):
+    """`donchian_20` with a 2R target and a 24-bar time stop."""
+    return s_donchian_20(bars, target_r=2.0, max_bars=24)
+
+
+def s_ema_9_21_trail(bars):
+    """The bot's 9/21 entries and stop, but no 3R target: it also exits on a close across the 21 EMA."""
+    c = [b[4] for b in bars]
+    e = ema(c, 21)
+    sig = s_ema_9_21(bars)
+    for i, x in enumerate(sig):
+        if x:
+            side, back = x["side"], x["exit_on"]
+            sig[i] = dict(x, target_r=1000.0,
+                          exit_on=lambda j, side=side, back=back: back(j) or (c[j] - e[j]) * side < 0)
+    return sig
+
+
+def s_ema_50_pullback(bars, hold=20, trend=200, atr_mult=2.0, target_r=2.0, max_bars=30):
+    """After 20 closes on one side of the 200 EMA, a bar dips to the 50 EMA and closes back on the trend side of it.
+    2 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    m, t, a = ema(c, 50), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        window = range(i - hold, i)
+        if bars[i][3] <= m[i] < c[i] and all(c[j] > t[j] for j in window) and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif bars[i][2] >= m[i] > c[i] and all(c[j] < t[j] for j in window) and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -786,7 +819,8 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "wick_reversal": s_wick_reversal, "donchian_20_trend_filter": s_donchian_20_trend_filter,
               "outside_bar_trend": s_outside_bar_trend, "close_streak_momentum": s_close_streak_momentum,
               "ema_9_21_session": s_ema_9_21_session, "ema_20_reclaim": s_ema_20_reclaim,
-              "nr7_break_1d": s_nr7_break_1d, "rsi_50_reclaim": s_rsi_50_reclaim}
+              "nr7_break_1d": s_nr7_break_1d, "rsi_50_reclaim": s_rsi_50_reclaim, "donchian_20_time_stop": s_donchian_20_time_stop,
+              "ema_9_21_trail": s_ema_9_21_trail, "ema_50_pullback": s_ema_50_pullback}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
                      "daily_prior_high_break": "1d", "donchian_20_1d": "1d", "nr7_break_1d": "1d"}  # strategies that always need a specific bar size
 

@@ -1,12 +1,26 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-28
+**Market (Binance spot, last close; inference marked):** the 4h 200 EMA rejected the rally: all three are back under it, BTC sits on the 4h 50 EMA, ETH and SOL just below it. Still far under the 1d 200 EMA. 4h RSI 40-44, 1d RSI 42-48. 4h ATR 1.35-1.45%.
+- BTC 48.2k (1d: 50EMA 55.0k, 200EMA 67.3k, RSI 45; 4h 200EMA 50.6k), 4h 20-bar range 47.7k-50.7k.
+- ETH 1,533 (1d: 50EMA 1,671, 200EMA 2,009, RSI 48; 4h 200EMA 1,556), 4h range 1,522-1,626.
+- SOL 58.6 (1d: 50EMA 67.7, 200EMA 82.4, RSI 42; 4h 200EMA 61.9), 4h range 58.1-62.7.
+- Risk (inference): price is near the 4h range lows with low volatility; a break down would put the trend filter short again, and a fake break would stop it out.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 321 trades, avg -0.07R, PF 0.89, max DD 52.9R, newest 30% -0.15R/trade.
+
+**New ideas tested today: 3 (`donchian_20_time_stop`, `ema_9_21_trail`, `ema_50_pullback`), all FAIL.** Running count of ideas tried: 45 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (54 pass).
+**Ideas that passed (main window AND confirmation): none.**
+**Tested, not shown:** `donchian_20_time_stop` (582 trades, avg -0.06R, PF 0.89, DD 66.3R); `ema_9_21_trail` (bot entries, exit on close across the 21 EMA: 324 trades, avg +0.12R, PF 1.23, newest 30% +0.26R, but DD 30.9R over the 15R limit: better exits than the live rule, still a FAIL); `ema_50_pullback` (255 trades, avg +0.06R, PF 1.11, but DD 24.7R; "holds above" read as 20 closes).
+**Caveats:** spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched. No earlier-window check since none passed the main gate.
 
 ## 2026-12-27
 **Market (Binance spot, last close; inference marked):** quiet consolidation at the 4h 200 EMA: BTC just under it, ETH above, SOL between its 50 and 200 EMA. All still far under the 1d 200 EMA. 4h RSI 54-63, 1d RSI 47-54. 4h ATR 1.3-1.4%, the lowest in a while.
