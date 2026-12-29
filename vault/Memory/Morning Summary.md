@@ -8,6 +8,30 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-29
+
+**Done overnight/today — first real find after 25 days of testing**
+- **`bollinger_breakout_1d` passed both checks** (main window AND the earlier-window confirmation) — the first idea out of 48 to do so. Daily close outside Bollinger(20,2) in the trend direction, 1.5 ATR stop, 3R target. Main window: 45 trades, 51% win, avg +0.68R, PF 2.43. Earlier window: PF 2.17, but only barely cleared (newest part of that window was almost break-even).
+- The review itself flags real caveats before you get excited: ~48th idea tried, so luck is plausible; few independent trades (BTC/ETH/SOL move together); shorts lost money in the earlier window (only longs carried it); ~10-day hold with no funding-rate modeling. **Nothing has been changed** — `STRATEGY.md` untouched, this is not live anywhere. If you want to take it further, the suggested next step is paper/testnet alongside the bot, not switching over.
+- Market: flat, coiled at the 4h 50 EMA, below the 4h 200 EMA on all three.
+- The bot's own `ema_9_21` rule still FAILS, now **25 days running**.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Decide what to do with `bollinger_breakout_1d` — worth a paper-trade trial, or want more scrutiny first (e.g. longs-only given the shorts weakness)? See [[Trading Review]] for the full numbers and caveats.
+- Also still waiting on your call on the drawdown-limit question and the bot's rule failing its backtest (25 days).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow, testing more backlog ideas (5 new ones queued). Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-28
 
 **Done overnight/today**
