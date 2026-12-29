@@ -1,12 +1,34 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-29
+**Market (Binance spot, last close; inference marked):** flat and coiled at the 4h 50 EMA, under the 4h 200 EMA on all three, far under the 1d 200 EMA. 4h RSI 46-48, 1d RSI 44-49. 4h ATR 1.5-1.7%.
+- BTC 48.3k (1d: 50EMA 54.7k, 200EMA 67.0k, RSI 45; 4h 200EMA 50.4k), 4h 20-bar range 47.7k-50.4k.
+- ETH 1,550 (1d: 50EMA 1,668, 200EMA 2,004, RSI 49; 4h 200EMA 1,554), 4h range 1,522-1,618.
+- SOL 59.5 (1d: 50EMA 67.4, 200EMA 82.2, RSI 44; 4h 200EMA 61.9), 4h range 58.1-61.3.
+- Risk (inference): low-volatility chop around the trend-filter lines is where the bot's cross rule whipsaws.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 321 trades, avg -0.07R, PF 0.89, max DD 52.9R, newest 30% -0.16R/trade.
+
+**NEW PASS: `bollinger_breakout_1d`** (first idea to pass the main window AND the confirmation). Rule: daily close outside Bollinger(20,2) in the daily 200 EMA's direction, long or short; 1.5 ATR stop, 3R target, 20-day time stop.
+| Window (2 years each, BTC+ETH+SOL, 1d) | Trades | Win | Avg R | PF | Max DD | Newest 30% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Main (latest) | 45 | 51% | +0.68 | 2.43 | 4.7R | +0.59R: PASS |
+| Earlier (the confirmation) | 60 | 48% | +0.60 | 2.17 | 9.6R | +0.05R: PASS (barely) |
+| Oldest (extra check, not part of the gate) | 46 | 52% | +0.62 | 2.36 | 6.1R | not computed; the other limits met |
+
+**Read it with care:** (1) it was about the 48th idea tried, so luck is a real possibility; (2) few trades, and BTC/ETH/SOL move together, so fewer independent bets than the count; (3) one side can lose for two years: shorts were -0.46R in the earlier window, longs only +0.10R in the latest; (4) trades last about 10 days and funding is NOT modelled; (5) the newest part of the earlier window was almost break-even. Next step if you want it (your call): paper/testnet it beside the bot. Nothing was changed.
+
+**New ideas tested today: 3.** Running count: 48 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (57 pass).
+**Tested, not shown:** `two_bar_momentum` (282 trades, avg -0.01R, PF 0.98, DD 23.4R); `donchian_10_trend` (634 trades, avg -0.03R, PF 0.96, DD 59.5R).
+**Caveats:** Binance spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-28
 **Market (Binance spot, last close; inference marked):** the 4h 200 EMA rejected the rally: all three are back under it, BTC sits on the 4h 50 EMA, ETH and SOL just below it. Still far under the 1d 200 EMA. 4h RSI 40-44, 1d RSI 42-48. 4h ATR 1.35-1.45%.

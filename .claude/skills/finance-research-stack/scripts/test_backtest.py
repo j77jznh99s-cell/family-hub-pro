@@ -562,6 +562,35 @@ class NewIdeas15(unittest.TestCase):
         self.assertEqual(sum(1 for x in sig if x), 1)
 
 
+class NewIdeas16(unittest.TestCase):
+    def test_bollinger_breakout_1d_long(self):
+        self.assertEqual(bt.STRATEGY_INTERVAL["bollinger_breakout_1d"], "1d")
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 184, 201, 183, 200)                 # far above the upper band
+        sig = bt.s_bollinger_breakout_1d(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertEqual(sig[280]["target_r"], 3.0)
+        self.assertIsNone(sig[279])
+
+    def test_two_bar_momentum_needs_two_wide_bars_same_way(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        bars[279] = bar(279, 183, 188, 182.5, 187)
+        bars[280] = bar(280, 187, 193, 186.5, 192)
+        sig = bt.s_two_bar_momentum(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertIsNone(sig[279])
+
+    def test_donchian_10_trend_drops_counter_trend_breakouts(self):
+        closes = [400 - 0.5 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.1, c - 0.1, c) for i, c in enumerate(closes)]
+        bars[280] = bar(280, 260, 276, 260, 275)
+        self.assertIsNone(bt.s_donchian_10_trend(bars)[280])
+        short = bt.s_donchian_10_trend(bars)[270]
+        self.assertEqual((short["side"], short["target_r"], short["max_bars"]), (-1, 2.0, 30))
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

@@ -98,7 +98,12 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `donchian_20_time_stop` (FAIL 2026-12-28): `donchian_20` with a 2R target and a 24-bar time stop
 - [x] `ema_9_21_trail` (FAIL 2026-12-28): the bot's entries with an exit on a close across the 21 EMA instead of the 3R target
 - [x] `ema_50_pullback` (FAIL 2026-12-28): after price holds above the 200 EMA, a dip to the 50 EMA that closes back above it (mirror for short); 2 ATR stop, 2R
-- [ ] `bollinger_breakout_1d`: 1d close outside Bollinger(20,2) in the 200 EMA's direction; 1.5 ATR stop, 3R
-- [ ] `two_bar_momentum`: two bars in a row each with range over 1.3x ATR closing the same way, in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `donchian_10_trend`: 10-bar breakout in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `bollinger_breakout_1d` (PASS, confirmed on the earlier window 2026-12-29): 1d close outside Bollinger(20,2) in the 200 EMA's direction; 1.5 ATR stop, 3R
+- [x] `two_bar_momentum` (FAIL 2026-12-29): two bars in a row each with range over 1.3x ATR closing the same way, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `donchian_10_trend` (FAIL 2026-12-29): 10-bar breakout in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [ ] `prior_week_break`: close beyond the previous week's high (low), in the 200 EMA's direction; 2 ATR stop, 3R
+- [ ] `atr_breakout_1d`: 1d close more than 1 ATR above (below) the prior close in the 200 EMA's direction; 1.5 ATR stop, 3R
+- [ ] `keltner_breakout_1d`: 1d close outside 20 EMA ± 2 ATR in the 200 EMA's direction; 1.5 ATR stop, 3R
+- [ ] `new_high_20_hold_1d`: 1d close at a 20-day high above the 200 EMA (mirror), exit on a close across the 10 EMA; 2 ATR stop
+- [ ] `inside_week_break`: a week inside the prior week, then a daily close beyond it; stop the other side, 2R
+- [ ] `ema_10_30_cross_1d`: 10/30 EMA cross on 1d in the 200 EMA's direction; 2 ATR stop, 3R
