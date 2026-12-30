@@ -840,6 +840,56 @@ def s_donchian_10_trend(bars, trend=200):
     return [x if x and i >= trend and (c[i] - t[i]) * x["side"] > 0 else None for i, x in enumerate(raw)]
 
 
+def s_prior_week_break(bars, trend=200, atr_mult=2.0, target_r=3.0, max_bars=30):
+    """Close crosses the previous week's (Monday 00:00 UTC) high or low, in the 200 EMA's direction. 2 ATR stop, 3R."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    wk = hi = lo = phi = plo = None
+    for i, b in enumerate(bars):
+        day = b[0] // 86_400_000
+        key = day - (day + 3) % 7
+        if key != wk:
+            wk, phi, plo, hi, lo = key, hi, lo, b[2], b[3]
+        else:
+            hi, lo = max(hi, b[2]), min(lo, b[3])
+        if i < trend or phi is None:
+            continue
+        if c[i] > phi >= c[i - 1] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < plo <= c[i - 1] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_atr_breakout_1d(bars, trend=200, atr_mult=1.5, target_r=3.0, max_bars=20):
+    """1d close more than 1 ATR (as of the day before) above or below the prior close, in the 200 EMA's direction.
+    1.5 ATR stop, 3R target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        move = c[i] - c[i - 1]
+        if move > a[i - 1] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif -move > a[i - 1] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_keltner_breakout_1d(bars, n=20, mult=2.0, trend=200, atr_mult=1.5, target_r=3.0, max_bars=20):
+    """1d close outside the 20 EMA +/- 2 ATR, in the 200 EMA's direction. 1.5 ATR stop, 3R target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    m, t, a = ema(c, n), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if c[i] > m[i] + mult * a[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < m[i] - mult * a[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -862,9 +912,11 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "ema_9_21_session": s_ema_9_21_session, "ema_20_reclaim": s_ema_20_reclaim,
               "nr7_break_1d": s_nr7_break_1d, "rsi_50_reclaim": s_rsi_50_reclaim, "donchian_20_time_stop": s_donchian_20_time_stop,
               "ema_9_21_trail": s_ema_9_21_trail, "ema_50_pullback": s_ema_50_pullback, "bollinger_breakout_1d": s_bollinger_breakout_1d,
-              "two_bar_momentum": s_two_bar_momentum, "donchian_10_trend": s_donchian_10_trend}
+              "two_bar_momentum": s_two_bar_momentum, "donchian_10_trend": s_donchian_10_trend, "prior_week_break": s_prior_week_break,
+              "atr_breakout_1d": s_atr_breakout_1d, "keltner_breakout_1d": s_keltner_breakout_1d}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
-                     "daily_prior_high_break": "1d", "donchian_20_1d": "1d", "nr7_break_1d": "1d", "bollinger_breakout_1d": "1d"}  # strategies that always need a specific bar size
+                     "daily_prior_high_break": "1d", "donchian_20_1d": "1d", "nr7_break_1d": "1d", "bollinger_breakout_1d": "1d", "atr_breakout_1d": "1d",
+                     "keltner_breakout_1d": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------

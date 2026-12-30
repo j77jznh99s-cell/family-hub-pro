@@ -591,6 +591,35 @@ class NewIdeas16(unittest.TestCase):
         self.assertEqual((short["side"], short["target_r"], short["max_bars"]), (-1, 2.0, 30))
 
 
+class NewIdeas17(unittest.TestCase):
+    def test_prior_week_break_long(self):
+        day = 86_400_000
+        monday = 144 * day
+        bars = []
+        for i in range(6 * 7 * 8):                                # eight weeks of 4h bars starting on a Monday
+            c = 100 + 0.01 * i
+            bars.append((monday + i * 14_400_000, c, c + 0.5, c - 0.5, c))
+        k = 6 * 7 * 6 + 3                                          # inside week 7
+        prior_high = max(b[2] for b in bars[6 * 7 * 5: 6 * 7 * 6])
+        for j in range(6 * 7 * 6, k):                              # hold week 7 under last week's high until bar k
+            bars[j] = (bars[j][0], prior_high - 1, prior_high - 0.6, prior_high - 1.4, prior_high - 1)
+        bars[k] = (bars[k][0], prior_high - 1, prior_high + 2, prior_high - 1, prior_high + 1.5)
+        sig = bt.s_prior_week_break(bars)
+        self.assertEqual(sig[k]["side"], 1)
+        self.assertEqual(sig[k]["target_r"], 3.0)
+        self.assertIsNone(sig[k - 1])
+
+    def test_atr_and_keltner_breakout_1d_long_on_a_big_up_day(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 2, c - 2, c) for i, c in enumerate(closes)]      # wide bars: ATR about 4
+        bars[280] = bar(280, 184, 201, 183, 200)
+        for fn in (bt.s_atr_breakout_1d, bt.s_keltner_breakout_1d):
+            self.assertEqual(fn(bars)[280]["side"], 1)
+            self.assertIsNone(fn(bars)[279])
+        self.assertEqual(bt.STRATEGY_INTERVAL["atr_breakout_1d"], "1d")
+        self.assertEqual(bt.STRATEGY_INTERVAL["keltner_breakout_1d"], "1d")
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

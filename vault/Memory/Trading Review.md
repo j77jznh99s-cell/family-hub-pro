@@ -1,12 +1,37 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-30
+**Market (Binance spot, last close; inference marked):** still coiled: all three a little above the 4h 50 EMA; ETH above the 4h 200 EMA (1,553), BTC and SOL under theirs (50.2k, 61.7). All far under the 1d 200 EMA. 4h RSI 53-57, 1d RSI 47-53. 4h ATR 1.3-1.5%.
+- BTC 48.8k (1d: 50EMA 54.5k, 200EMA 66.9k; daily Bollinger 43.7k-50.7k), 4h range 47.7k-50.4k.
+- ETH 1,582 (1d: 50EMA 1,664, 200EMA 2,000; Bollinger 1,363-1,649), 4h range 1,522-1,618.
+- SOL 60.5 (1d: 50EMA 67.1, 200EMA 82.0; Bollinger 54.4-62.6), 4h range 58.1-61.3.
+- Risk (inference): a tight range this long tends to break hard; the daily breakout rules below would only act on a close outside their bands, and under the 1d 200 EMA only a downside break.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 320 trades, avg -0.08R, PF 0.87, max DD 52.9R, newest 30% -0.16R/trade.
+
+**New passes: `atr_breakout_1d` and `keltner_breakout_1d`** (both confirmed on the earlier window). Both are daily breakouts in the 200 EMA's direction with a 1.5 ATR stop and 3R target. `atr`: day's close moves more than 1 ATR. `keltner`: close outside 20 EMA +/- 2 ATR.
+| Rule (1d) | Latest 2y: trades, avg R, PF, DD | Earlier 2y (confirmation) | Oldest 2y (extra) |
+| --- | --- | --- | --- |
+| `atr_breakout_1d` | 55, +0.61, 2.25, 6.1R | 80, +0.48, 1.94, 8.0R (newest 30% +0.06) | 59, +0.65, 2.80, 11.3R |
+| `keltner_breakout_1d` | 47, +0.32, 1.60, 10.1R | 57, +0.36, 1.59, 10.6R (newest 30% +0.13) | 44, +0.68, 2.62, 4.8R |
+| `bollinger_breakout_1d` (re-run) | 45, +0.62, 2.25, 4.7R | 60, +0.60, 2.17, 9.6R | 46, +0.62, 2.36, 6.1R |
+
+**Read these as ONE finding, not three:** they take many of the same trades (29-77% of the new rules' entries fall within 2 days of a Bollinger entry). The finding is "daily breakouts with the trend".
+- In the latest window all three made their money from shorts (longs -0.23 to -0.05R); in the earlier window shorts lost (-0.45 to -0.51R). The side that works depends on the market.
+- 51 ideas tried, so luck is still possible. Funding not modelled; the newest part of the earlier window was close to break-even for all three.
+- Nothing changed in the bot. Paper testing is still your call.
+
+**New ideas tested today: 3.** Running count: 51 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (59 pass).
+**Tested, not shown:** `prior_week_break` (236 trades, avg -0.04R, PF 0.94, DD 34.8R).
+**Caveats:** Binance spot data, no funding modelled, fills at next open, past is not future. `STRATEGY.md` untouched.
 
 ## 2026-12-29
 **Market (Binance spot, last close; inference marked):** flat and coiled at the 4h 50 EMA, under the 4h 200 EMA on all three, far under the 1d 200 EMA. 4h RSI 46-48, 1d RSI 44-49. 4h ATR 1.5-1.7%.
