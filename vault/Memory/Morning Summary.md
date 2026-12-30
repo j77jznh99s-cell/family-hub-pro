@@ -8,6 +8,30 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-30
+
+**Done overnight/today**
+- Two more ideas confirmed: `atr_breakout_1d` and `keltner_breakout_1d` both passed the main and earlier-window checks, same as yesterday's `bollinger_breakout_1d`. **Important: the review says to treat all three as ONE finding, not three separate strategies** — they take mostly the same trades (daily breakouts in the trend direction), just measured slightly differently.
+- A real wrinkle: in the most recent window all the edge came from **shorts** (longs actually lost money); in the earlier window it was the opposite — shorts lost, and the edge there was barely positive by its end. So which side works seems to depend on the market regime, not a fixed edge. Still nothing changed — `STRATEGY.md` untouched, 51 ideas tried, luck remains a real possibility.
+- Market still coiled in the same tight range as yesterday (BTC 48.8k, ETH 1,582, SOL 60.5).
+- The bot's own `ema_9_21` rule still FAILS, now **26 days running**.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Same decision as yesterday, now with more (overlapping) evidence behind it: what to do with the "daily breakout" finding — worth paper-testing, or hold off given the regime-dependent long/short wrinkle? See [[Trading Review]] for the full tables and caveats.
+- Also still waiting on your call on the drawdown-limit question and the bot's rule failing its backtest (26 days).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-29
 
 **Done overnight/today — first real find after 25 days of testing**
