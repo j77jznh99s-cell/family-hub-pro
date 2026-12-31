@@ -8,6 +8,30 @@ Written each day at about 7:45 am Eastern by the morning Routine (see [[Hourly W
 
 ---
 
+## 2026-12-31
+
+**Done overnight/today — update to the "daily breakout" finding**
+- A 4th idea in the same family (`new_high_20_hold_1d`) also passed both checks — still the same underlying "daily breakout with the trend" finding, not a new independent one.
+- More importantly, the review ran a funding-cost sanity check (estimated 0.03%/day against every trade, since funding was never modeled). `new_high_20_hold_1d`, `atr_breakout_1d` and `keltner_breakout_1d` still hold up. **`bollinger_breakout_1d` from 2 days ago no longer confirms** — its earlier-window recent slice drops to break-even once funding is factored in. So of the 4 "passes" so far, 3 still stand after this stress test, 1 doesn't.
+- Market broke up out of the coil (BTC 51.0k, ETH 1,640, SOL 61.5), though still under the 1d 200 EMA, so the daily breakout rules themselves wouldn't buy yet.
+- The bot's own `ema_9_21` rule still FAILS, now **27 days running**.
+
+**New projects waiting for your OK**
+- None new.
+
+**Needs you: costs money**
+- Nothing new.
+
+**Needs you**
+- Still the same decision on the "daily breakout" finding (now 3 ideas standing, not 4) — worth paper-testing, or more scrutiny first? See [[Trading Review]].
+- Also still waiting on your call on the drawdown-limit question and the bot's rule failing its backtest (27 days).
+- Everything else unchanged — see [[Active Context]].
+
+**Next up**
+- The trading research review will run again tomorrow. Nothing else automatic until the hourly worker is resumed or you weigh in on one of the above.
+
+---
+
 ## 2026-12-30
 
 **Done overnight/today**
