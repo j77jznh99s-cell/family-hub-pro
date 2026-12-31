@@ -620,6 +620,37 @@ class NewIdeas17(unittest.TestCase):
         self.assertEqual(bt.STRATEGY_INTERVAL["keltner_breakout_1d"], "1d")
 
 
+class NewIdeas18(unittest.TestCase):
+    def test_new_high_20_hold_long_with_10_ema_exit(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        x = bt.s_new_high_20_hold_1d(bars)[250]
+        self.assertEqual((x["side"], x["target_r"]), (1, 1000.0))
+        self.assertFalse(x["exit_on"](251))
+        self.assertEqual(bt.STRATEGY_INTERVAL["new_high_20_hold_1d"], "1d")
+
+    def test_inside_week_break_long(self):
+        day = 86_400_000
+        bars = [((144 + i) * day, 100.0, 101.0, 99.0, 100.0) for i in range(35)]   # day 144 is a Monday
+        bars[7] = ((144 + 7) * day, 100.0, 110.0, 90.0, 100.0)      # week 2: the wide week
+        bars[14] = ((144 + 14) * day, 100.0, 105.0, 95.0, 100.0)    # week 3: inside it
+        bars[22] = ((144 + 22) * day, 100.0, 108.0, 100.0, 107.0)   # week 4: close above week 3's high
+        sig = bt.s_inside_week_break(bars)
+        self.assertEqual(sig[22]["side"], 1)
+        self.assertAlmostEqual(sig[22]["stop_dist"], 107 - 95)
+        self.assertIsNone(sig[21])
+
+    def test_ema_10_30_cross_up_above_200(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        for k in range(250, 265):
+            closes[k] = closes[249] - 1.5 * (k - 249)
+        for k in range(265, 300):
+            closes[k] = closes[264] + 2.0 * (k - 264)
+        bars = [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+        longs = [x for x in bt.s_ema_10_30_cross_1d(bars)[265:] if x and x["side"] == 1]
+        self.assertEqual(len(longs), 1)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

@@ -1,12 +1,35 @@
 ---
 tags: [memory, trading]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2026-12-31
+**Market (Binance spot, last close; inference marked):** broke up out of the coil: BTC and ETH above the 4h 50 and 200 EMA, SOL just under its 4h 200 EMA. Still under the 1d 200 EMA. 4h RSI 60-66, 1d RSI 50-58. 4h ATR 1.6-1.8%.
+- BTC 51.0k (1d: 50EMA 54.4k, 200EMA 66.8k; daily Bollinger 43.5k-51.5k), 4h 20-bar high 51.7k.
+- ETH 1,640 (1d: 50EMA 1,664, 200EMA 2,001; Bollinger 1,364-1,670), 4h high 1,660.
+- SOL 61.5 (1d: 50EMA 66.9, 200EMA 81.8; Bollinger 54.5-63.0), 4h high 62.1.
+- Risk (inference): the daily breakout rules will not buy here (price is under the 1d 200 EMA), so an upside run would be missed by them; the bot's 4h rule may now go long.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 323 trades, avg -0.09R, PF 0.86, max DD 52.9R, newest 30% -0.18R/trade.
+
+**New pass: `new_high_20_hold_1d`** (confirmed): daily close at a 20-day closing high above the 200 EMA (low below it for shorts), exit on a close back across the 10 EMA, 2 ATR stop.
+| Window | Trades | Avg R | PF | Max DD | Newest 30% |
+| --- | --- | --- | --- | --- | --- |
+| Latest | 53 | +0.42 | 2.29 | 5.9R | +0.94R |
+| Earlier (confirmation) | 66 | +0.40 | 2.16 | 7.0R | +0.09R |
+| Oldest (extra) | 62 | +0.45 | 2.56 | 4.1R | +0.03R |
+Same family as the three daily breakouts (about half to two thirds of its entries fall near a Bollinger entry), and again shorts lost in the earlier window and longs in the latest.
+
+**Funding cost check** (assumed flat 0.03% per day against every trade, a guess and likely harsh on shorts): avg R drops by about 0.04-0.05R. `new_high_20_hold_1d`, `atr_` and `keltner_breakout_1d` still pass all three windows. **`bollinger_breakout_1d` no longer confirms**: its earlier-window newest 30% goes to -0.001R (break-even).
+
+**New ideas tested today: 3** (plus the cost check). Running count: 54 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (62 pass).
+**Tested, not shown:** `inside_week_break` (45 trades, avg -0.13R, PF 0.75); `ema_10_30_cross_1d` (only 16 trades).
+**Caveats:** Binance spot data, fills at next open, past is not future, BTC/ETH/SOL move together. `STRATEGY.md` untouched; paper testing is still your call.
 
 ## 2026-12-30
 **Market (Binance spot, last close; inference marked):** still coiled: all three a little above the 4h 50 EMA; ETH above the 4h 200 EMA (1,553), BTC and SOL under theirs (50.2k, 61.7). All far under the 1d 200 EMA. 4h RSI 53-57, 1d RSI 47-53. 4h ATR 1.3-1.5%.

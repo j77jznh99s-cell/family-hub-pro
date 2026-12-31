@@ -104,10 +104,13 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `prior_week_break` (FAIL 2026-12-30): close beyond the previous week's high (low), in the 200 EMA's direction; 2 ATR stop, 3R
 - [x] `atr_breakout_1d` (PASS, confirmed; overlaps bollinger_breakout_1d 2026-12-30): 1d close more than 1 ATR above (below) the prior close in the 200 EMA's direction; 1.5 ATR stop, 3R
 - [x] `keltner_breakout_1d` (PASS, confirmed; overlaps bollinger_breakout_1d 2026-12-30): 1d close outside 20 EMA ± 2 ATR in the 200 EMA's direction; 1.5 ATR stop, 3R
-- [ ] `new_high_20_hold_1d`: 1d close at a 20-day high above the 200 EMA (mirror), exit on a close across the 10 EMA; 2 ATR stop
-- [ ] `inside_week_break`: a week inside the prior week, then a daily close beyond it; stop the other side, 2R
-- [ ] `ema_10_30_cross_1d`: 10/30 EMA cross on 1d in the 200 EMA's direction; 2 ATR stop, 3R
-- [ ] `funding_aware_breakout`: `bollinger_breakout_1d` with a flat 0.03% per day holding cost, to see how much funding would take (a cost check, not a new signal)
+- [x] `new_high_20_hold_1d` (PASS, confirmed; same daily-breakout family 2026-12-31): 1d close at a 20-day high above the 200 EMA (mirror), exit on a close across the 10 EMA; 2 ATR stop
+- [x] `inside_week_break` (FAIL 2026-12-31): a week inside the prior week, then a daily close beyond it; stop the other side, 2R
+- [x] `ema_10_30_cross_1d` (FAIL 2026-12-31): 10/30 EMA cross on 1d in the 200 EMA's direction; 2 ATR stop, 3R
+- [x] `funding_aware_breakout` (cost check done; bollinger_breakout_1d loses its confirmation 2026-12-31): `bollinger_breakout_1d` with a flat 0.03% per day holding cost, to see how much funding would take (a cost check, not a new signal)
 - [ ] `three_day_thrust_1d`: three 1d closes the same way totalling over 2 ATR, in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [ ] `rsi_2_pullback_1d`: 1d RSI(2) under 10 above the 200 EMA (over 90 below), exit on a close over the 5-day average; 2 ATR stop
 - [ ] `ema_20_bounce_1d`: 1d dip to the 20 EMA that closes back on the 200 EMA's side; 1.5 ATR stop, 2R
+- [ ] `three_bar_pullback_1d`: three 1d closes against the 200 EMA trend, then enter with the trend on the first close back; 2 ATR stop, 2R
+- [ ] `range_expansion_1d`: 1d range over 2x the 10-day average closing in its outer quarter, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [ ] `ema_50_cross_1d`: 1d close crossing the 50 EMA in the 200 EMA's direction, exit on the cross back; 2 ATR stop

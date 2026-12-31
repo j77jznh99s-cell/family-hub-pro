@@ -890,6 +890,62 @@ def s_keltner_breakout_1d(bars, n=20, mult=2.0, trend=200, atr_mult=1.5, target_
     return sig
 
 
+def s_new_high_20_hold_1d(bars, n=20, trend=200, atr_mult=2.0, max_bars=100):
+    """1d close at a 20-day closing high above the 200 EMA (low below it for short); exit on a close across the 10 EMA.
+    2 ATR stop, no profit target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    e, t, a = ema(c, 10), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(trend, n), len(bars)):
+        prior = c[i - n + 1:i]
+        if c[i] > max(prior) and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] < e[j]}
+        elif c[i] < min(prior) and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] > e[j]}
+    return sig
+
+
+def s_inside_week_break(bars, target_r=2.0, max_bars=20):
+    """Last completed week (Monday 00:00 UTC) sits inside the one before; a daily close first crossing its high (low)
+    enters. Stop at its other side, 2R target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    sig = [None] * len(bars)
+    weeks, key = [], None            # weeks: [high, low] per week, the last one still forming
+    for i, b in enumerate(bars):
+        day = b[0] // 86_400_000
+        k = day - (day + 3) % 7
+        if k != key:
+            key = k
+            weeks = (weeks + [[b[2], b[3]]])[-3:]
+        else:
+            weeks[-1] = [max(weeks[-1][0], b[2]), min(weeks[-1][1], b[3])]
+        if i == 0 or len(weeks) < 3:
+            continue
+        (ph, pl), (h, l) = weeks[0], weeks[1]
+        if not (h < ph and l > pl):
+            continue
+        if c[i] > h >= c[i - 1]:
+            sig[i] = {"side": 1, "stop_dist": c[i] - l, "target_r": target_r, "max_bars": max_bars}
+        elif c[i] < l <= c[i - 1]:
+            sig[i] = {"side": -1, "stop_dist": h - c[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_ema_10_30_cross_1d(bars, trend=200, atr_mult=2.0, target_r=3.0, max_bars=60):
+    """10/30 EMA cross on 1d in the 200 EMA's direction. 2 ATR stop, 3R target. Run on 1d data."""
+    c = [b[4] for b in bars]
+    f, s, t, a = ema(c, 10), ema(c, 30), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if f[i - 1] <= s[i - 1] and f[i] > s[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif f[i - 1] >= s[i - 1] and f[i] < s[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -913,10 +969,12 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "nr7_break_1d": s_nr7_break_1d, "rsi_50_reclaim": s_rsi_50_reclaim, "donchian_20_time_stop": s_donchian_20_time_stop,
               "ema_9_21_trail": s_ema_9_21_trail, "ema_50_pullback": s_ema_50_pullback, "bollinger_breakout_1d": s_bollinger_breakout_1d,
               "two_bar_momentum": s_two_bar_momentum, "donchian_10_trend": s_donchian_10_trend, "prior_week_break": s_prior_week_break,
-              "atr_breakout_1d": s_atr_breakout_1d, "keltner_breakout_1d": s_keltner_breakout_1d}
+              "atr_breakout_1d": s_atr_breakout_1d, "keltner_breakout_1d": s_keltner_breakout_1d, "new_high_20_hold_1d": s_new_high_20_hold_1d,
+              "inside_week_break": s_inside_week_break, "ema_10_30_cross_1d": s_ema_10_30_cross_1d}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
                      "daily_prior_high_break": "1d", "donchian_20_1d": "1d", "nr7_break_1d": "1d", "bollinger_breakout_1d": "1d", "atr_breakout_1d": "1d",
-                     "keltner_breakout_1d": "1d"}  # strategies that always need a specific bar size
+                     "keltner_breakout_1d": "1d", "new_high_20_hold_1d": "1d",
+                     "inside_week_break": "1d", "ema_10_30_cross_1d": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------
