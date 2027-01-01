@@ -651,6 +651,37 @@ class NewIdeas18(unittest.TestCase):
         self.assertEqual(len(longs), 1)
 
 
+class NewIdeas19(unittest.TestCase):
+    def up(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        return [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+
+    def test_three_day_thrust_needs_size(self):
+        bars = self.up()
+        for k, c in zip((278, 279, 280), (186, 190, 194)):
+            bars[k] = bar(k, c - 2, c + 0.5, c - 2.5, c)
+        sig = bt.s_three_day_thrust_1d(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertIsNone(sig[250])                               # a slow climb is under 2 ATR
+        self.assertEqual(bt.STRATEGY_INTERVAL["three_day_thrust_1d"], "1d")
+
+    def test_rsi_2_pullback_long_and_exit_over_average(self):
+        bars = self.up()
+        for k, c in zip((270, 271, 272), (178, 175, 172)):
+            bars[k] = bar(k, c + 2, c + 2.5, c - 0.5, c)
+        x = bt.s_rsi_2_pullback_1d(bars)[272]
+        self.assertEqual((x["side"], x["target_r"]), (1, 1000.0))
+        self.assertFalse(x["exit_on"](272))
+        self.assertTrue(x["exit_on"](290))
+
+    def test_ema_20_bounce_long(self):
+        bars = self.up()
+        bars[280] = bar(280, 184, 184.5, 170, 184)                # wick to the 20 EMA, closes back above
+        sig = bt.s_ema_20_bounce_1d(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertEqual(sum(1 for x in sig if x), 1)
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

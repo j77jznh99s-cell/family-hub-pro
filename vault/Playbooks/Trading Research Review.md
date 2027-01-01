@@ -108,9 +108,12 @@ Original, simple, one parameter set each. Add new ideas at the bottom when you t
 - [x] `inside_week_break` (FAIL 2026-12-31): a week inside the prior week, then a daily close beyond it; stop the other side, 2R
 - [x] `ema_10_30_cross_1d` (FAIL 2026-12-31): 10/30 EMA cross on 1d in the 200 EMA's direction; 2 ATR stop, 3R
 - [x] `funding_aware_breakout` (cost check done; bollinger_breakout_1d loses its confirmation 2026-12-31): `bollinger_breakout_1d` with a flat 0.03% per day holding cost, to see how much funding would take (a cost check, not a new signal)
-- [ ] `three_day_thrust_1d`: three 1d closes the same way totalling over 2 ATR, in the 200 EMA's direction; 1.5 ATR stop, 2R
-- [ ] `rsi_2_pullback_1d`: 1d RSI(2) under 10 above the 200 EMA (over 90 below), exit on a close over the 5-day average; 2 ATR stop
-- [ ] `ema_20_bounce_1d`: 1d dip to the 20 EMA that closes back on the 200 EMA's side; 1.5 ATR stop, 2R
+- [x] `three_day_thrust_1d` (main PASS but NOT confirmed; earlier window newest 30% negative 2027-01-01): three 1d closes the same way totalling over 2 ATR, in the 200 EMA's direction; 1.5 ATR stop, 2R
+- [x] `rsi_2_pullback_1d` (FAIL 2027-01-01): 1d RSI(2) under 10 above the 200 EMA (over 90 below), exit on a close over the 5-day average; 2 ATR stop
+- [x] `ema_20_bounce_1d` (FAIL 2027-01-01): 1d dip to the 20 EMA that closes back on the 200 EMA's side; 1.5 ATR stop, 2R
 - [ ] `three_bar_pullback_1d`: three 1d closes against the 200 EMA trend, then enter with the trend on the first close back; 2 ATR stop, 2R
 - [ ] `range_expansion_1d`: 1d range over 2x the 10-day average closing in its outer quarter, in the 200 EMA's direction; 1.5 ATR stop, 2R
 - [ ] `ema_50_cross_1d`: 1d close crossing the 50 EMA in the 200 EMA's direction, exit on the cross back; 2 ATR stop
+- [ ] `monthly_open_break_1d`: 1d close crossing the month's opening price in the 200 EMA's direction; 2 ATR stop, 2R
+- [ ] `low_vol_trend_1d`: when 14-day ATR% is in the lowest third of the last 100 days, a 10-day high (low) close in the 200 EMA's direction; 1.5 ATR stop, 3R
+- [ ] `ema_slope_pullback_1d`: 200 EMA rising (falling) over 20 days and 1d RSI(14) back above 40 (below 60); 2 ATR stop, 2R

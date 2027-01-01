@@ -946,6 +946,52 @@ def s_ema_10_30_cross_1d(bars, trend=200, atr_mult=2.0, target_r=3.0, max_bars=6
     return sig
 
 
+def s_three_day_thrust_1d(bars, trend=200, mult=2.0, atr_mult=1.5, target_r=2.0, max_bars=20):
+    """Three 1d closes the same way, together more than 2 ATR, in the 200 EMA's direction. 1.5 ATR stop, 2R."""
+    c = [b[4] for b in bars]
+    t, a = ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(max(trend, 3), len(bars)):
+        steps = [c[j] - c[j - 1] for j in range(i - 2, i + 1)]
+        big = abs(c[i] - c[i - 3]) > mult * a[i - 3]
+        if big and all(x > 0 for x in steps) and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif big and all(x < 0 for x in steps) and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
+def s_rsi_2_pullback_1d(bars, trend=200, lo=10, hi=90, atr_mult=2.0, max_bars=20):
+    """1d RSI(2) under 10 above the 200 EMA (over 90 below it); exit on a close back across the 5-day average. 2 ATR
+    stop, no profit target."""
+    c = [b[4] for b in bars]
+    r, t, a = rsi(c, 2), ema(c, trend), atr(bars)
+    avg = [sum(c[max(0, i - 4):i + 1]) / min(i + 1, 5) for i in range(len(c))]
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if r[i] < lo and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] > avg[j]}
+        elif r[i] > hi and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": 1000.0, "max_bars": max_bars,
+                      "exit_on": lambda j: c[j] < avg[j]}
+    return sig
+
+
+def s_ema_20_bounce_1d(bars, trend=200, atr_mult=1.5, target_r=2.0, max_bars=20):
+    """A 1d dip to the 20 EMA (after closing on the trend side of it) that closes back on that side, in the 200 EMA's
+    direction. 1.5 ATR stop, 2R target."""
+    c = [b[4] for b in bars]
+    e, t, a = ema(c, 20), ema(c, trend), atr(bars)
+    sig = [None] * len(bars)
+    for i in range(trend, len(bars)):
+        if c[i - 1] > e[i - 1] and bars[i][3] <= e[i] < c[i] and c[i] > t[i]:
+            sig[i] = {"side": 1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+        elif c[i - 1] < e[i - 1] and bars[i][2] >= e[i] > c[i] and c[i] < t[i]:
+            sig[i] = {"side": -1, "stop_dist": atr_mult * a[i], "target_r": target_r, "max_bars": max_bars}
+    return sig
+
+
 STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert": s_rsi_revert,
               "trend_pullback": s_trend_pullback, "squeeze_breakout": s_squeeze_breakout,
               "ema_9_21_daily": s_ema_9_21_daily, "ema_9_21_no_short": s_ema_9_21_no_short,
@@ -970,11 +1016,13 @@ STRATEGIES = {"ema_9_21": s_ema_9_21, "donchian_20": s_donchian_20, "rsi_revert"
               "ema_9_21_trail": s_ema_9_21_trail, "ema_50_pullback": s_ema_50_pullback, "bollinger_breakout_1d": s_bollinger_breakout_1d,
               "two_bar_momentum": s_two_bar_momentum, "donchian_10_trend": s_donchian_10_trend, "prior_week_break": s_prior_week_break,
               "atr_breakout_1d": s_atr_breakout_1d, "keltner_breakout_1d": s_keltner_breakout_1d, "new_high_20_hold_1d": s_new_high_20_hold_1d,
-              "inside_week_break": s_inside_week_break, "ema_10_30_cross_1d": s_ema_10_30_cross_1d}
+              "inside_week_break": s_inside_week_break, "ema_10_30_cross_1d": s_ema_10_30_cross_1d, "three_day_thrust_1d": s_three_day_thrust_1d,
+              "rsi_2_pullback_1d": s_rsi_2_pullback_1d, "ema_20_bounce_1d": s_ema_20_bounce_1d}
 STRATEGY_INTERVAL = {"ema_9_21_daily": "1d", "rsi_revert_1h": "1h", "inside_bar_break": "1d",
                      "daily_prior_high_break": "1d", "donchian_20_1d": "1d", "nr7_break_1d": "1d", "bollinger_breakout_1d": "1d", "atr_breakout_1d": "1d",
                      "keltner_breakout_1d": "1d", "new_high_20_hold_1d": "1d",
-                     "inside_week_break": "1d", "ema_10_30_cross_1d": "1d"}  # strategies that always need a specific bar size
+                     "inside_week_break": "1d", "ema_10_30_cross_1d": "1d", "three_day_thrust_1d": "1d",
+                     "rsi_2_pullback_1d": "1d", "ema_20_bounce_1d": "1d"}  # strategies that always need a specific bar size
 
 
 # ---------- simulation ----------
