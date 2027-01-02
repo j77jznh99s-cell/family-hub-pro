@@ -682,6 +682,37 @@ class NewIdeas19(unittest.TestCase):
         self.assertEqual(sum(1 for x in sig if x), 1)
 
 
+class NewIdeas20(unittest.TestCase):
+    def up(self):
+        closes = [100 + 0.3 * i for i in range(300)]
+        return [bar(i, c, c + 0.5, c - 0.5, c) for i, c in enumerate(closes)]
+
+    def test_three_bar_pullback_long(self):
+        bars = self.up()
+        for k, c in zip((277, 278, 279, 280), (181, 179, 177, 180)):
+            bars[k] = bar(k, c, c + 0.5, c - 0.5, c)
+        sig = bt.s_three_bar_pullback_1d(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertIsNone(sig[279])
+        self.assertEqual(bt.STRATEGY_INTERVAL["three_bar_pullback_1d"], "1d")
+
+    def test_range_expansion_long(self):
+        bars = self.up()
+        bars[280] = bar(280, 184, 190, 183, 189)
+        sig = bt.s_range_expansion_1d(bars)
+        self.assertEqual(sig[280]["side"], 1)
+        self.assertEqual(sum(1 for x in sig if x), 1)
+
+    def test_ema_50_cross_long_and_exit_back_below(self):
+        bars = self.up()
+        bars[270] = bar(270, 181, 181.5, 160, 165)                # closes under the 50 EMA
+        bars[290] = bar(290, 187, 187.5, 150, 150)
+        sig = bt.s_ema_50_cross_1d(bars)
+        self.assertEqual((sig[271]["side"], sig[271]["target_r"]), (1, 1000.0))
+        self.assertFalse(sig[271]["exit_on"](275))
+        self.assertTrue(sig[271]["exit_on"](290))
+
+
 class EarlierWindow(unittest.TestCase):
     """CLI seam: `run --end-days-ago N` backtests a window that ends N days before now."""
 

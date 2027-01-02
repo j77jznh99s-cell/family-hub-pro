@@ -1,12 +1,27 @@
 ---
 tags: [memory, trading]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 # Trading Review (daily, newest first)
 
 > **2026-12-13 note (main session):** new second check run once by hand on the 2 years before the main window (`--end-days-ago 730`): `rsi_revert` **FAILS** there (-0.06R/trade, PF 0.90), so its strong recent numbers look like luck. The bot's `ema_9_21` was about break-even there (+0.04R, PF 1.06, DD 27R): still FAIL, but it only broke down in the last 2 years.
 
 How it's made: [[Trading Research Review]]. Research only, past data, not a prediction.
+
+## 2027-01-02
+**Market (Binance spot, last close; inference marked):** the upside break failed: all three are back under the 4h 50 EMA, BTC and SOL under the 4h 200 EMA, ETH slipping below it (1,549). All under the 1d 200 EMA. 4h RSI 37-40, 1d RSI 40-47. 4h ATR 1.6-2.0%.
+- BTC 47.2k (1d: 50EMA 53.8k, 200EMA 66.2k; daily Bollinger 43.6k-51.1k), 4h range 46.4k-51.7k.
+- ETH 1,535 (1d: 50EMA 1,653, 200EMA 1,985; Bollinger 1,378-1,667), 4h range 1,514-1,660.
+- SOL 57.7 (1d: 50EMA 66.2, 200EMA 81.1; Bollinger 54.7-62.8), 4h range 57.2-63.1.
+- Risk (inference): price is near the 4h range lows after a failed break up; a cross rule that went long above the 200 EMA gets stopped here.
+
+**Bot's rule `ema_9_21` backtest (4h, 730d): FAIL** (unchanged). 323 trades, avg -0.09R, PF 0.86, max DD 52.9R, newest 30% -0.21R/trade.
+
+**Ideas that passed (main AND confirmation): no new ones today.** `atr_breakout_1d`, `keltner_breakout_1d` and `new_high_20_hold_1d` still pass all three windows with the assumed funding charge; `bollinger_breakout_1d` passes without funding only.
+
+**New ideas tested today: 3, all FAIL.** Running count: 60 under the daily rule (plus 2 hand-tested earlier). One parameter set each, no tuning. Unit tests added (68 pass).
+**Tested, not shown:** `three_bar_pullback_1d` (55 trades, avg -0.02R, PF 0.96); `range_expansion_1d` (only 28 trades; avg +0.45R, PF 1.95); `ema_50_cross_1d` (46 trades, avg +0.04R, newest 30% -0.44R, though it passed the earlier window).
+**Caveats:** Binance spot data, funding only estimated, fills at next open, past is not future, BTC/ETH/SOL move together. `STRATEGY.md` untouched; paper testing is still your call.
 
 ## 2027-01-01
 **Market (Binance spot, last close; inference marked):** the upside break faded a little: BTC back just under the 4h 200 EMA (49.6k), ETH holding above it, SOL sitting on it. All under the 1d 200 EMA. 4h RSI 52-58, 1d RSI 49-56. 4h ATR 1.6-2.0%.
